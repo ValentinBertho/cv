@@ -2,7 +2,7 @@ import { totaux } from '../moteur/devis.ts';
 import { calculerSeance, TEMPS_DEFAUT, TEMPS_MAX, TEMPS_MIN } from '../moteur/seance.ts';
 import { formaterAllure, formaterTemps } from '../moteur/vdot.ts';
 import type { Changement, Contenu, LigneDevis, Produit, Verdict } from '../types.ts';
-import { html, nomsTechnos, prix, t } from './outils.ts';
+import { html, nomsTechnos, prix, t, textes } from './outils.ts';
 
 const tete = (p: Produit): string => html`<header class="produit-tete">
     <h3 class="produit-nom">${t(p.nom)}</h3>
@@ -35,9 +35,8 @@ const suite = (p: Produit): string => html`<div class="produit-suite">
 function dari({ dari: p }: Contenu): string {
   const s = calculerSeance(TEMPS_DEFAUT);
   return html`<article class="produit dari" id="${p.id}" data-etape="${t(p.nom)}">
-  <svg class="trait" data-trait="dari" aria-hidden="true"><path/></svg>
   ${tete(p)}
-  <div class="demo allure" data-demo="dari">
+  <div class="demo allure" data-demo="dari" data-textes="${textes(p.textes)}">
     <form class="chrono" data-chrono>
       <label for="chrono">${t(p.question)}</label>
       <div class="chrono-saisie">
@@ -78,23 +77,25 @@ const lignes = (liste: LigneDevis[], classe = ''): string =>
 
 function atelier({ atelier: p }: Contenu): string {
   const x = totaux(p.devis);
+  const mots = p.textes;
   return html`<article class="produit atelier" id="${p.id}" data-etape="${t(p.nom)}">
-  <svg class="trait" data-trait="atelier" aria-hidden="true"><path/></svg>
   ${tete(p)}
-  <div class="demo signature" data-demo="atelier" data-etat="devis">
+  <div class="demo signature" data-demo="atelier" data-etat="devis" data-textes="${textes({
+    ...p.textes, consigne: p.consigne, client: p.client, ht: [x.ht, totaux([...p.dejaPrevu, ...p.devis]).ht],
+  })}">
     <div class="dossier">
       <p class="consigne" data-consigne>${t(p.consigne)}</p>
       <ol class="etats" aria-label="Avancement du dossier">
-        <li data-pour="devis" aria-current="step"><b>Devis</b> <span>${t('à signer')}</span></li>
-        <li data-pour="ordre"><b>${t('Ordre de réparation')}</b> <span>${t('à venir')}</span></li>
-        <li data-pour="facture"><b>Facture</b> <span>${t('à venir')}</span></li>
+        <li data-pour="devis" aria-current="step"><b>${t(mots.documents.devis)}</b> <span>${t(mots.etats.aSigner)}</span></li>
+        <li data-pour="ordre"><b>${t(mots.documents.ordre)}</b> <span>${t(mots.etats.aVenir)}</span></li>
+        <li data-pour="facture"><b>${t(mots.documents.facture)}</b> <span>${t(mots.etats.aVenir)}</span></li>
       </ol>
       <p class="fictif">${t(p.fictif)}</p>
     </div>
     <div class="feuillet" data-feuillet>
       <div class="feuillet-tete">
         <p class="feuillet-de"><b>Atelier Rayon Vert</b><br>Nantes</p>
-        <h4><span data-type>Devis</span> <span class="numero-doc" data-numero>DEV-20261222-0001</span></h4>
+        <h4><span data-type>${t(mots.documents.devis)}</span> <span class="numero-doc" data-numero>DEV-20261222-0001</span></h4>
         <p class="feuillet-pour">${t(p.client)}<br>${t(p.velo)}</p>
       </div>
       <p class="note"><b>${t(p.mecanicien)} :</b> ${t(p.note)}</p>
@@ -109,16 +110,16 @@ function atelier({ atelier: p }: Contenu): string {
         </tfoot>
       </table>
       <div class="accord">
-        <p class="accord-titre" id="accord-titre" data-accord>${t('Signez ci-dessous avec le doigt pour confirmer votre accord.')}</p>
+        <p class="accord-titre" id="accord-titre" data-accord>${t(mots.accord)}</p>
         <div class="pad" data-pad role="img" aria-labelledby="accord-titre"></div>
         <p class="erreur" role="alert" data-erreur></p>
       </div>
     </div>
     <form class="commandes" data-commandes>
-      <p class="clavier"><label for="nom-signature">${t('Ou signez au clavier : tapez votre nom')}</label>
+      <p class="clavier"><label for="nom-signature">${t(mots.clavier)}</label>
         <input id="nom-signature" name="nom" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="${t(p.client)}"></p>
-      <p class="commandes-boutons"><button class="bouton" type="submit" data-action>${t('Signer et accepter le devis')}</button>
-      <button class="bouton-nu" type="button" data-effacer>Effacer</button></p>
+      <p class="commandes-boutons"><button class="bouton" type="submit" data-action>${t(mots.signer)}</button>
+      <button class="bouton-nu" type="button" data-effacer>${t(mots.effacer)}</button></p>
     </form>
   </div>
   ${suite(p)}
@@ -129,7 +130,7 @@ function atelier({ atelier: p }: Contenu): string {
 
 const VERDICTS: Verdict[] = ['ok', 'verifier', 'retirer'];
 
-function changement(c: Changement, noms: Record<Verdict, string>): string {
+function changement(c: Changement, noms: Record<Verdict, string>, mots: Contenu['diwall']['textes']): string {
   return html`<li class="changement" data-changement="${c.id}" data-verdict="${c.verdict}">
     <div class="changement-quoi">
       <p class="changement-etat">${t(c.etat)}</p>
@@ -139,11 +140,12 @@ function changement(c: Changement, noms: Record<Verdict, string>): string {
     </div>
     <div class="changement-avis">
       <fieldset>
-        <legend>Votre verdict</legend>
+        <legend>${t(mots.vous)}</legend>
         ${VERDICTS.map((v) => `<label><input type="radio" name="verdict-${c.id}" value="${v}"><span>${t(noms[v])}</span></label>`)}
       </fieldset>
       <details class="reponse">
-        <summary>Celui de Diwall</summary>
+        <summary>${t(mots.lire)}</summary>
+        <p class="reponse-qui" data-comparaison>${t(mots.diwall)}</p>
         <p class="reponse-verdict verdict-${c.verdict}">${t(noms[c.verdict])}</p>
         <p>${t(c.raison)}</p>
         <p class="reponse-pourquoi">${t(c.pourquoi)}</p>
@@ -154,14 +156,13 @@ function changement(c: Changement, noms: Record<Verdict, string>): string {
 
 function diwall({ diwall: p }: Contenu): string {
   return html`<article class="produit diwall" id="${p.id}" data-etape="${t(p.nom)}">
-  <svg class="trait" data-trait="diwall" aria-hidden="true"><path/></svg>
   ${tete(p)}
-  <div class="demo analyse" data-demo="diwall">
+  <div class="demo analyse" data-demo="diwall" data-textes="${textes(p.textes)}">
     <div class="analyse-tete">
       <p class="analyse-question">${t(p.question)}</p>
       <p>${t(p.consigne)}</p>
     </div>
-    <ol class="changements" data-changements>${p.changements.map((c) => changement(c, p.verdicts))}</ol>
+    <ol class="changements" data-changements>${p.changements.map((c) => changement(c, p.verdicts, p.textes))}</ol>
     <p class="bilan" data-bilan aria-live="polite">${t(p.fictif)}</p>
   </div>
   ${suite(p)}
@@ -170,7 +171,6 @@ function diwall({ diwall: p }: Contenu): string {
 
 export const rendreProduits = (c: Contenu): string => html`<section class="projets" id="projets" aria-labelledby="titre-projets">
   <header class="projets-tete">
-    <svg class="trait" data-trait="projets" aria-hidden="true"><path/></svg>
     <h2 id="titre-projets">${c.projets.titre.map((x) => `<span>${t(x)}</span>`).join(' ')}</h2>
     <p>${t(c.projets.intro)}</p>
   </header>

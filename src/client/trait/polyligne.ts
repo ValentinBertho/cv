@@ -2,24 +2,46 @@
  * Le trait, comme une suite de points : longueurs, position de la pointe, tracé partiel.
  * Module pur, sans DOM : il est testé dans `tests/polyligne.test.ts`.
  */
-export type Point = readonly [number, number];
+import type { Point } from '../../carte/geometrie.ts';
+
+export type { Point };
+
+/** [indice du point, hauteur du stylo] : à cette hauteur, la pointe passe par ce point. */
+export type Ancre = readonly [number, number];
+
+/** Un pixel horizontal demande moins de défilement qu'un pixel vertical. */
+const POIDS_HORIZONTAL = 0.4;
 
 export class Polyligne {
   readonly points: readonly Point[];
   /** Longueur cumulée à chaque point. */
   readonly cumul: Float64Array;
-  /** Effort cumulé : un pixel horizontal coûte moins de défilement qu'un pixel vertical. */
-  private readonly effort: Float64Array;
+  /** Hauteur du stylo à laquelle la pointe passe par chaque point. */
+  private readonly stylo: Float64Array;
 
-  constructor(points: readonly Point[], poidsHorizontal = 0.4) {
+  constructor(points: readonly Point[], ancres: readonly Ancre[] = []) {
+    const n = points.length;
     this.points = points;
-    this.cumul = new Float64Array(points.length);
-    this.effort = new Float64Array(points.length);
-    for (let i = 1; i < points.length; i++) {
+    this.cumul = new Float64Array(n);
+    this.stylo = new Float64Array(n);
+    const effort = new Float64Array(n);
+    for (let i = 1; i < n; i++) {
       const dx = points[i]![0] - points[i - 1]![0];
       const dy = points[i]![1] - points[i - 1]![1];
       this.cumul[i] = this.cumul[i - 1]! + Math.hypot(dx, dy);
-      this.effort[i] = this.effort[i - 1]! + Math.abs(dy) + poidsHorizontal * Math.abs(dx);
+      effort[i] = effort[i - 1]! + Math.abs(dy) + POIDS_HORIZONTAL * Math.abs(dx);
+    }
+    if (!ancres.length) {
+      this.stylo.set(effort);
+      return;
+    }
+    for (let k = 0; k < ancres.length - 1; k++) {
+      const [i0, y0] = ancres[k]!;
+      const [i1, y1] = ancres[k + 1]!;
+      const e = effort[i1]! - effort[i0]!;
+      for (let i = i0; i <= i1; i++) {
+        this.stylo[i] = e > 0 ? y0 + ((y1 - y0) * (effort[i]! - effort[i0]!)) / e : y1;
+      }
     }
   }
 
@@ -27,14 +49,15 @@ export class Polyligne {
     return this.cumul[this.cumul.length - 1] ?? 0;
   }
 
-  /** Avancement (0 à 1, en défilement) → longueur dessinée. */
-  longueurPour(avancement: number): number {
-    const e = this.effort;
-    const cible = Math.min(1, Math.max(0, avancement)) * (e[e.length - 1] ?? 0);
-    const i = chercher(e, cible);
-    const pas = e[i + 1]! - e[i]!;
-    const t = pas > 0 ? (cible - e[i]!) / pas : 0;
-    return this.cumul[i]! + (this.cumul[i + 1]! - this.cumul[i]!) * t || 0;
+  /** Longueur dessinée quand le stylo est à la hauteur `y`. */
+  longueurPour(y: number): number {
+    const n = this.stylo.length;
+    if (n < 2 || y <= this.stylo[0]!) return 0;
+    if (y >= this.stylo[n - 1]!) return this.longueur;
+    const i = chercher(this.stylo, y);
+    const pas = this.stylo[i + 1]! - this.stylo[i]!;
+    const t = pas > 0 ? (y - this.stylo[i]!) / pas : 1;
+    return this.cumul[i]! + (this.cumul[i + 1]! - this.cumul[i]!) * t;
   }
 
   /** Position de la pointe après `longueur` pixels de trait. */
@@ -50,14 +73,31 @@ export class Polyligne {
     return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   }
 
-  /** Attribut `d` du trait dessiné jusqu'à `longueur`. */
-  tracer(longueur = Infinity): string {
-    if (longueur <= 0 || this.points.length < 2) return '';
-    const l = Math.min(longueur, this.longueur);
-    const i = chercher(this.cumul, l);
-    let d = '';
-    for (let k = 0; k <= i; k++) d += (k ? 'L' : 'M') + ecrire(this.points[k]!);
-    return d + 'L' + ecrire(this.pointe(l));
+  /** Attribut `d` du trait entre deux longueurs. */
+  tracer(de = 0, a = Infinity): string {
+    const fin = Math.min(a, this.longueur);
+    const debut = Math.max(0, de);
+    if (fin <= debut || this.points.length < 2) return '';
+    let d = 'M' + ecrire(this.pointe(debut));
+    const dernier = chercher(this.cumul, fin);
+    for (let k = chercher(this.cumul, debut) + 1; k <= dernier; k++) d += 'L' + ecrire(this.points[k]!);
+    return d + 'L' + ecrire(this.pointe(fin));
+  }
+
+  /** Rectangle occupé par le trait entre deux longueurs : [gauche, haut, droite, bas]. */
+  cadre(de: number, a: number): [number, number, number, number] {
+    const extremes = [this.pointe(de), this.pointe(a)];
+    let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
+    const voir = ([x, y]: Point) => {
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    };
+    extremes.forEach(voir);
+    const dernier = chercher(this.cumul, Math.min(a, this.longueur));
+    for (let k = chercher(this.cumul, Math.max(0, de)) + 1; k <= dernier; k++) voir(this.points[k]!);
+    return [x0, y0, x1, y1];
   }
 }
 
@@ -108,14 +148,14 @@ export function lisser(points: readonly Point[], pas = 7): Point[] {
   return sortie;
 }
 
-/** Ligne brisée aux angles arrondis. */
-export function arrondir(points: readonly Point[], rayon: number): Point[] {
+/** Ligne brisée aux angles arrondis. Le rayon peut dépendre du sommet. */
+export function arrondir(points: readonly Point[], rayon: number | ((i: number) => number)): Point[] {
   const sortie: Point[] = [points[0]!];
   for (let i = 1; i < points.length - 1; i++) {
     const [a, b, c] = [points[i - 1]!, points[i]!, points[i + 1]!];
     const la = Math.hypot(a[0] - b[0], a[1] - b[1]);
     const lc = Math.hypot(c[0] - b[0], c[1] - b[1]);
-    const r = Math.min(rayon, la / 2, lc / 2);
+    const r = Math.min(typeof rayon === 'number' ? rayon : rayon(i), la / 2, lc / 2);
     if (r < 0.5) {
       sortie.push(b);
       continue;

@@ -25,6 +25,9 @@ export function typographier(texte: string): string {
 /** Texte prêt pour le HTML : typographié puis échappé. */
 export const t = (texte: string): string => echapper(typographier(texte));
 
+/** Textes d'une démo, passés au navigateur dans un attribut `data-textes`. */
+export const textes = (objet: object): string => t(JSON.stringify(objet));
+
 const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 
 export function mois(m: Mois): string {

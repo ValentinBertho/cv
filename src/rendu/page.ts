@@ -58,7 +58,6 @@ const pied = ({ pied: p, identite: i }: Contenu): string => html`<footer class="
 </footer>`;
 
 export const rendreCorps = (c: Contenu = contenu): string => html`${entete(c)}
-<div class="halo" data-halo aria-hidden="true"></div>
 <main>
 ${rendreVoyage(c)}
 ${rendreProduits(c)}
@@ -67,4 +66,5 @@ ${rendreCompetences(c)}
 ${rendreArrivee(c)}
 </main>
 ${pied(c)}
+<div class="halo" data-halo aria-hidden="true"></div>
 ${definitionsCarte()}`;

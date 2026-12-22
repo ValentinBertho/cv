@@ -157,6 +157,8 @@ export interface Contenu {
     seance: { nom: string; legende: string };
     equivalences: string;
     preuve: string;
+    /** Textes affichés par la démo. */
+    textes: { refus: string; echauffement: string; repetition: string; retour: string; endurance: string; seuil: string };
   };
   atelier: Produit & {
     client: string;
@@ -166,12 +168,29 @@ export interface Contenu {
     devis: LigneDevis[];
     dejaPrevu: LigneDevis[];
     fictif: string;
+    /** Textes affichés par la démo. « {date} » et « {nom} » sont remplacés. */
+    textes: {
+      accord: string;
+      clavier: string;
+      effacer: string;
+      refus: string;
+      signer: string;
+      signe: string;
+      facturer: string;
+      recommencer: string;
+      ordre: string;
+      facture: string;
+      documents: { devis: string; ordre: string; facture: string };
+      etats: { aSigner: string; signe: string; aVenir: string; enCours: string; termine: string; emise: string };
+    };
   };
   diwall: Produit & {
     question: string;
     changements: Changement[];
     verdicts: Record<Verdict, string>;
     fictif: string;
+    /** Textes affichés par la démo. « {n} » et « {total} » sont remplacés. */
+    textes: { vous: string; diwall: string; lire: string; pareil: string; autre: string; bilan: string; parfait: string };
   };
   entreprise: {
     titre: string;
@@ -180,7 +199,15 @@ export interface Contenu {
     outils: Outil[];
   };
   competences: { titre: string; intro: string; autres: string[] };
-  arrivee: { titre: string; carte: string; confidentialite: string; appel: string; suite: string };
+  arrivee: {
+    titre: string;
+    carte: string;
+    mesures: { temps: string; distance: string; etapes: string; dix: string; verdicts: string };
+    garder: string;
+    confidentialite: string;
+    appel: string;
+    suite: string;
+  };
   pied: { sources: string[]; vie_privee: string };
   partage: { titre: string; description: string; url: string };
 }

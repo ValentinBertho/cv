@@ -191,6 +191,14 @@ export const contenu: Contenu = {
     equivalences: 'À niveau égal, ce 10 km vaut aussi',
     preuve:
       'Calculé dans votre navigateur avec le moteur du produit : ma classe Java VdotEngine, portée en TypeScript et comparée à l’original par les tests de ce site.',
+    textes: {
+      refus: 'Entrez un temps entre 27:00 et 1:30:00, par exemple 48:30.',
+      echauffement: 'Échauffement',
+      repetition: '1000 m',
+      retour: 'Retour au calme',
+      endurance: 'Endurance',
+      seuil: 'Seuil',
+    },
     points: [
       'Les sorties reviennent de Strava et se rattachent à la séance prévue. Sans preuve suffisante, rien n’est rattaché.',
       'Le coach décide : le produit ne modifie jamais une séance seul.',
@@ -253,6 +261,27 @@ export const contenu: Contenu = {
       { libelle: 'Mise à jour logicielle du moteur', type: 'Main-d’œuvre', ht: 10 },
     ],
     fictif: 'Atelier, cliente et vélo fictifs : ce sont les données de démonstration du produit.',
+    textes: {
+      accord: 'Signez ci-dessous avec le doigt pour confirmer votre accord.',
+      clavier: 'Ou signez au clavier : tapez votre nom',
+      effacer: 'Effacer',
+      refus: 'La signature client est obligatoire pour valider le devis.',
+      signer: 'Signer et accepter le devis',
+      signe: 'Devis accepté et signé le {date}',
+      facturer: 'Terminer la réparation et facturer',
+      recommencer: 'Recommencer',
+      ordre: 'C’est signé. Votre devis est devenu un ordre de réparation, Hugo reprend le vélo.',
+      facture: 'Le vélo est prêt. La facture reprend chaque ligne : personne n’a rien ressaisi.',
+      documents: { devis: 'Devis', ordre: 'Ordre de réparation', facture: 'Facture' },
+      etats: {
+        aSigner: 'à signer',
+        signe: 'accepté',
+        aVenir: 'à venir',
+        enCours: 'en cours',
+        termine: 'terminé',
+        emise: 'émise',
+      },
+    },
     points: [
       'Le serveur refuse un devis accepté sans signature. La règle est dans le produit, elle est aussi dans cette page.',
       'Les factures sortent au format Factur-X, avec un export FEC pour le comptable.',
@@ -337,6 +366,15 @@ export const contenu: Contenu = {
       },
     ],
     fictif: 'PC fictif : ces trois éléments viennent de la maquette de Diwall.',
+    textes: {
+      vous: 'Votre verdict',
+      diwall: 'Celui de Diwall',
+      lire: 'Lire celui de Diwall',
+      pareil: 'Comme vous',
+      autre: 'Pas comme vous',
+      bilan: 'D’accord avec Diwall sur {n} éléments sur {total}.',
+      parfait: 'D’accord avec Diwall sur les trois.',
+    },
     points: [
       'Un verdict par ligne, une raison par verdict, et jamais de note sur 100.',
       'Chaque action demande votre accord et peut s’annuler.',
@@ -437,6 +475,14 @@ export const contenu: Contenu = {
   arrivee: {
     titre: 'Arrivée',
     carte: 'Votre carte de finisher',
+    mesures: {
+      temps: 'Temps passé',
+      distance: 'Distance défilée',
+      etapes: 'Étapes vues',
+      dix: 'Votre 10 km',
+      verdicts: 'D’accord avec Diwall',
+    },
+    garder: 'Enregistrer la carte (PNG)',
     confidentialite: 'Calculée dans votre navigateur. Rien n’est envoyé, rien n’est gardé.',
     appel: 'Racontez-moi comment travaillent vos équipes.',
     suite: 'Je vous dirai ce que j’en ferais.',

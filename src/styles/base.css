@@ -30,22 +30,6 @@
 :root[data-lampe='jour'] { color-scheme: light; }
 :root[data-lampe='nuit'] { color-scheme: dark; }
 
-@supports not (color: light-dark(#000, #fff)) {
-  :root {
-    color-scheme: light;
-    --papier: #f1f4f2;
-    --papier-vif: #fbfcfb;
-    --encre: #10241e;
-    --encre-2: #42564d;
-    --filet: #c2cdc6;
-    --mer: #cfdade;
-    --rive: #8ba3ab;
-    --courbe: #bdcac2;
-    --courbe-forte: #97ab9f;
-    --rouge: #d90b2e;
-  }
-}
-
 *,
 *::before,
 *::after { box-sizing: border-box; }
@@ -64,8 +48,9 @@ body {
   overflow-x: clip;
   background: var(--papier);
   color: var(--encre);
-  font: 400 1.0625rem/1.5 Archivo, 'Helvetica Neue', Arial, sans-serif;
-  font-stretch: 100%;
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.5;
 }
 
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; }
@@ -121,24 +106,22 @@ a:hover { text-decoration-thickness: 3px; }
 .pile { color: var(--encre-2); font-size: 0.9375rem; font-stretch: 80%; line-height: 1.45; }
 .pile span:not(:last-child)::after { content: ','; }
 
+/* Le trait. Sa gaine a la couleur du fond : il se détache comme une route sur une carte. */
 .trait {
   position: absolute;
-  inset: 0;
   z-index: 1;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   overflow: visible;
   pointer-events: none;
 }
-.trait path {
-  fill: none;
-  stroke: var(--rouge);
-  stroke-width: var(--trait);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.trait .pointe { fill: var(--rouge); stroke: var(--papier); stroke-width: 2.5px; }
-html:not(.js) .trait { display: none; }
+.trait.vif { overflow: hidden; will-change: transform; }
+.trait path { fill: none; stroke-linejoin: round; }
+.trait .gaine { stroke: var(--fond, var(--papier)); stroke-width: calc(var(--trait) + 5px); }
+.trait .ligne { stroke: var(--rouge); stroke-width: var(--trait); stroke-linecap: round; }
+.trait .pointe { fill: var(--rouge); stroke: var(--fond, var(--papier)); stroke-width: 3px; }
 
 .evitement {
   position: fixed;

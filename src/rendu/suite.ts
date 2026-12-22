@@ -7,7 +7,6 @@ export const SYSTEMES: Systeme[] = ['outlook', 'erp', 'mobile', 'compta', 'suppo
 
 export function rendreEntreprise({ entreprise: e }: Contenu): string {
   return html`<section class="entreprise" id="entreprise" aria-labelledby="titre-entreprise" data-etape="En entreprise">
-  <svg class="trait" data-trait="entreprise" aria-hidden="true"><path/></svg>
   <header class="entreprise-tete">
     <h2 id="titre-entreprise">${t(e.titre)}</h2>
     <p>${t(e.intro)}</p>
@@ -16,7 +15,8 @@ export function rendreEntreprise({ entreprise: e }: Contenu): string {
     <ul class="systemes" aria-hidden="true">${SYSTEMES.map((s) => `<li data-systeme="${s}">${t(e.systemes[s])}</li>`)}</ul>
     <ol class="outils">
       ${e.outils.map(
-        (o) => html`<li class="outil" id="outil-${o.id}" data-de="${SYSTEMES.indexOf(o.de)}" data-vers="${SYSTEMES.indexOf(o.vers)}">
+        (o) => html`<li class="outil" id="outil-${o.id}">
+        <i class="noeud" style="--k:${SYSTEMES.indexOf(o.de)}" aria-hidden="true"></i><i class="noeud" style="--k:${SYSTEMES.indexOf(o.vers)}" aria-hidden="true"></i>
         <div class="outil-texte">
           <h3>${t(o.nom)}</h3>
           <p class="outil-trajet">${t(e.systemes[o.de])} <span aria-label="vers">→</span> ${t(e.systemes[o.vers])}</p>
@@ -56,7 +56,6 @@ export function indexTechnos(c: Contenu): { techno: Techno; usages: { nom: strin
 
 export function rendreCompetences(c: Contenu): string {
   return html`<section class="competences" id="competences" aria-labelledby="titre-competences" data-etape="Compétences">
-  <svg class="trait" data-trait="competences" aria-hidden="true"><path/></svg>
   <header>
     <h2 id="titre-competences">${t(c.competences.titre)}</h2>
     <p>${t(c.competences.intro)}</p>
@@ -71,20 +70,19 @@ export function rendreCompetences(c: Contenu): string {
 
 export function rendreArrivee({ arrivee: a, identite: i }: Contenu): string {
   return html`<section class="arrivee" id="contact" aria-labelledby="titre-contact" data-etape="Arrivée">
-  <svg class="trait" data-trait="arrivee" aria-hidden="true"><path/></svg>
   <div class="finisher" data-finisher>
     <p class="finisher-titre">${t(a.titre)}</p>
     <p class="finisher-sous">${t(a.carte)}</p>
     <dl class="finisher-mesures">
-      <div><dt>Temps</dt><dd data-temps>–</dd></div>
-      <div><dt>${t('Distance défilée')}</dt><dd data-distance>–</dd></div>
-      <div><dt>${t('Étapes vues')}</dt><dd data-etapes>–</dd></div>
-      <div data-ligne-10km hidden><dt>${t('Votre 10 km')}</dt><dd data-10km></dd></div>
-      <div data-ligne-verdicts hidden><dt>${t('D’accord avec Diwall')}</dt><dd data-verdicts></dd></div>
+      <div><dt>${t(a.mesures.temps)}</dt><dd data-mesure="temps">–</dd></div>
+      <div><dt>${t(a.mesures.distance)}</dt><dd data-mesure="distance">–</dd></div>
+      <div><dt>${t(a.mesures.etapes)}</dt><dd data-mesure="etapes">–</dd></div>
+      <div hidden><dt>${t(a.mesures.dix)}</dt><dd data-mesure="dix"></dd></div>
+      <div hidden><dt>${t(a.mesures.verdicts)}</dt><dd data-mesure="verdicts"></dd></div>
     </dl>
     <div class="finisher-signature" data-signature></div>
     <p class="finisher-note">${t(a.confidentialite)}</p>
-    <button type="button" class="bouton-nu" data-garder hidden>${t('Enregistrer la carte (PNG)')}</button>
+    <button type="button" class="bouton-nu" data-garder>${t(a.garder)}</button>
   </div>
   <div class="contact">
     <h2 id="titre-contact">${t(a.appel)}</h2>

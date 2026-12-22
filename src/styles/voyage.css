@@ -27,7 +27,7 @@
   width: 100%;
   height: 141.01cqw;
 }
-.fond-vallee, .noms-vallee, .jalons { display: none; }
+.fond-vallee, .noms-vallee, .papier, .jalons, [data-trait='voyage'] { display: none; }
 
 .terre { fill: var(--papier); stroke: var(--rive); stroke-width: 1px; }
 .plan-eau { fill: var(--mer); stroke: var(--rive); stroke-width: 1px; }
@@ -83,7 +83,7 @@
 .depart h1 span { display: block; }
 .depart-texte { display: grid; gap: 0.7rem; margin-top: 2.6rem; }
 .metier { font-size: clamp(1.25rem, 1rem + 1.1vw, 1.75rem); font-stretch: 112%; font-weight: 700; line-height: 1.15; }
-.metier span { font-weight: 500; font-stretch: 100%; }
+.metier span { font-weight: 500; font-stretch: 100%; white-space: nowrap; }
 .socle { font-weight: 500; line-height: 1.35; }
 .phrase { max-width: 34rem; line-height: 1.4; }
 .depart-liens { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 0.4rem; }
@@ -182,7 +182,7 @@
   .invitation {
     position: absolute;
     display: block;
-    top: 38svh;
+    top: 49svh;
     right: var(--marge);
     width: 17rem;
     line-height: 1.4;
@@ -202,21 +202,24 @@
   .js .voie { overflow: hidden; }
   .js .bande { display: none; }
 
-  .js .fond-region { transform-origin: 92.5% var(--y-chapelle, 60%); will-change: transform; }
+  .js [data-trait='voyage'] { display: block; will-change: transform; }
+  .js .fond-region { transform-origin: 0 0; will-change: transform; }
+  .js .papier { position: absolute; inset: 0; display: block; background: var(--papier); opacity: 0; }
   .js .fond-vallee {
     display: block;
     top: 100svh;
     left: 0;
     width: 100%;
     height: 100svh;
-    background: var(--papier);
+    overflow: visible;
+    transform-origin: 0 0;
     visibility: hidden;
     will-change: transform, opacity;
   }
   .js .noms-vallee { display: block; visibility: hidden; }
   .js .noms-vallee > * { left: 0; top: 0; }
 
-  .js .jalons { display: block; position: absolute; inset: 0; }
+  .js .jalons { display: block; position: absolute; z-index: 2; inset: 0; }
   .js .jalon { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 0.25s; }
   .js .jalon[data-visible] { opacity: 1; }
   .js .jalon i {
@@ -229,6 +232,7 @@
     border-radius: 50%;
     background: var(--papier);
   }
+  .js .jalon[data-ici] i { background: radial-gradient(circle closest-side, var(--rouge) 62%, var(--papier) 72%); }
   .js .jalon b {
     position: absolute;
     left: 18px;
@@ -246,7 +250,7 @@
   .js .jalon[data-cote='haut'] b { left: 0; top: -30px; transform: translate(-50%, -50%); }
 
   .js .parcours { padding: 0 0 0 var(--marge); }
-  .js .parcours-tete { display: grid; align-content: end; width: 31vw; min-height: 86svh; padding-bottom: 6svh; }
+  .js .parcours-tete { display: grid; align-content: end; width: 31vw; min-height: 64svh; padding-bottom: 6svh; }
   .js .parcours-tete h2 { font-size: clamp(2rem, 3.6vw, 4rem); }
   .js .etapes { margin: 0; padding-bottom: 34svh; }
   .js .etape { display: grid; grid-template-columns: none; align-content: center; min-height: 100svh; padding: 0; }

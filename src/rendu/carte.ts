@@ -1,6 +1,6 @@
 /** Fonds de carte et bandes, dessinés au build : ils s'affichent sans JavaScript. */
 import {
-  bandes, calerBande, chemin, echelle, feuille, lieux, matrice, nord, placer, reperes, troncons,
+  bandes, calerBande, chemin, eaux, echelle, feuille, lieux, matrice, nord, placer, reperes, troncons,
   type Bande, type Point,
 } from '../carte/geometrie.ts';
 import region from '../carte/region.json' with { type: 'json' };
@@ -37,9 +37,9 @@ export const grandeFeuille = (): string => html`<div class="feuille" aria-hidden
   <svg class="fond fond-region" viewBox="${feuille.cadre.join(' ')}"><use href="#fond-region"/></svg>
   <div class="noms noms-region">
     ${VILLES_FEUILLE.map((v) => `<span class="ville" style="${surFeuille(reperes.region[v]!)}">${t(v)}</span>`)}
-    <span class="mer" style="${surFeuille([300, 11200])}">Manche</span>
-    <span class="mer" style="${surFeuille([-7200, -11300])}">Océan Atlantique</span>
+    ${['Manche', 'Océan Atlantique'].map((m) => `<span class="mer" style="${surFeuille(eaux[m]!)}">${t(m)}</span>`)}
   </div>
+  <div class="papier"></div>
   <svg class="fond fond-vallee" data-vallee><g><use href="#fond-vallee"/></g></svg>
   <div class="noms noms-vallee">
     ${Object.keys(reperes.vallee).map((v) => `<span class="ville" data-repere="${t(v)}">${t(v)}</span>`)}
@@ -47,7 +47,7 @@ export const grandeFeuille = (): string => html`<div class="feuille" aria-hidden
   </div>
 </div>
 <div class="voie" aria-hidden="true">
-  <svg class="trait" data-trait="voyage"><path/></svg>
+  <svg class="trait" data-trait="voyage"></svg>
   <div class="jalons">
     ${(Object.keys(COMMUNES) as Lieu[]).map((l) => `<span class="jalon" data-jalon="${l}"><i></i><b>${t(COMMUNES[l])}</b></span>`)}
   </div>

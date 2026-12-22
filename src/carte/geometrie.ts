@@ -8,7 +8,7 @@
 import type { Lieu } from '../types.ts';
 import trace from './trace.json' with { type: 'json' };
 
-export type Point = [number, number];
+export type Point = readonly [number, number];
 
 export type NomTroncon = keyof typeof trace.points;
 
@@ -32,6 +32,17 @@ export const troncons = Object.fromEntries(
 export const lieux = trace.lieux as unknown as Record<Lieu, Point>;
 
 export const reperes = trace.reperes as unknown as Record<'region' | 'vallee', Record<string, Point>>;
+
+/** Où écrire le nom des eaux. */
+export const eaux: Record<string, Point> = {
+  Manche: [300, 11200],
+  'Océan Atlantique': [-2900, -11900],
+  Erdre: [9640, -7960],
+  Loire: [9080, -8800],
+};
+
+/** Mètres par unité du fond de la vallée. */
+export const UNITE_VALLEE = 10;
 
 /** Longueur du parcours, de Ploemeur à la dernière étape, par les vraies routes. */
 export const kilometres = Math.round(
