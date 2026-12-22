@@ -1,0 +1,260 @@
+/* Départ et parcours : une seule feuille de carte, du nom jusqu'à Nantes. */
+.voyage {
+  --h-depart: max(100svh, 43rem);
+  --y-ploemeur: calc(var(--h-depart) - 4.75rem);
+  position: relative;
+  display: grid;
+}
+.voyage > * { grid-area: 1 / 1; min-width: 0; }
+
+.feuille {
+  position: relative;
+  align-self: start;
+  height: var(--h-depart);
+  overflow: hidden;
+  background: var(--mer);
+  container-type: inline-size;
+}
+.voie { position: relative; z-index: 1; pointer-events: none; }
+.voyage-texte { position: relative; z-index: 2; }
+
+/* Fonds de carte */
+.definitions { position: absolute; }
+.fond { position: absolute; }
+.fond-region {
+  left: 0;
+  top: calc(var(--y-ploemeur) - 86.88cqw);
+  width: 100%;
+  height: 141.01cqw;
+}
+.fond-vallee, .noms-vallee, .jalons { display: none; }
+
+.terre { fill: var(--papier); stroke: var(--rive); stroke-width: 1px; }
+.plan-eau { fill: var(--mer); stroke: var(--rive); stroke-width: 1px; }
+.riviere { fill: none; stroke: var(--rive); stroke-width: 1px; stroke-linejoin: round; }
+.courbe { fill: none; stroke: var(--courbe); stroke-width: 0.75px; }
+.courbe.maitresse { stroke: var(--courbe-forte); }
+.terre, .plan-eau, .riviere, .courbe { vector-effect: non-scaling-stroke; }
+
+.noms { position: absolute; inset: 0; }
+.ville, .mer {
+  position: absolute;
+  left: calc(var(--x) * 1cqw);
+  top: calc(var(--y-ploemeur) + var(--y) * 1cqw);
+  color: var(--encre-2);
+  font-size: 0.8125rem;
+  font-stretch: 80%;
+  line-height: 1;
+  white-space: nowrap;
+}
+.ville { transform: translate(-2px, -50%); }
+.ville::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 5px;
+  border: 1.5px solid var(--encre-2);
+  border-radius: 50%;
+  background: var(--papier);
+  vertical-align: 0.08em;
+}
+.mer {
+  color: light-dark(#5d7883, #6f909b);
+  font-stretch: 125%;
+  letter-spacing: 0.12em;
+  transform: translate(-50%, -50%);
+}
+
+/* Départ */
+.depart {
+  position: relative;
+  height: var(--h-depart);
+  padding: 4.5rem var(--marge) 0;
+}
+.depart h1 {
+  margin-left: -0.05em;
+  font-size: min(17.4vw, 8.5rem);
+  font-stretch: 125%;
+  font-weight: 780;
+  letter-spacing: -0.035em;
+  line-height: 0.88;
+}
+.depart h1 span { display: block; }
+.depart-texte { display: grid; gap: 0.7rem; margin-top: 2.6rem; }
+.metier { font-size: clamp(1.25rem, 1rem + 1.1vw, 1.75rem); font-stretch: 112%; font-weight: 700; line-height: 1.15; }
+.metier span { font-weight: 500; font-stretch: 100%; }
+.socle { font-weight: 500; line-height: 1.35; }
+.phrase { max-width: 34rem; line-height: 1.4; }
+.depart-liens { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 0.4rem; }
+.invitation { display: none; }
+
+/* Parcours : une bande de carte par trajet, dans le sens de la marche */
+.parcours { padding: 3.5rem var(--marge) 1rem calc(var(--marge) + 1.75rem); }
+.parcours-tete p { margin-top: 0.9rem; max-width: 30rem; }
+.etapes { margin-top: 2.5rem; }
+.etape { position: relative; }
+.cartouche h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6rem;
+  font-size: 1.625rem;
+  font-stretch: 116%;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+}
+.cartouche .annees { font-weight: 500; font-stretch: 70%; letter-spacing: 0; }
+.numero {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--rail-x, 1.25rem) - var(--marge) - 1.75rem);
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--encre);
+  border-radius: 50%;
+  background: var(--papier);
+  font-size: 0.9375rem;
+  font-stretch: 80%;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+  transform: translate(-50%, 0.05rem);
+}
+.passage { margin-top: 0.9rem; }
+.passage h4 { font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
+.passage p { margin-top: 0.3rem; }
+.passage .chez { margin-top: 0; font-weight: 500; }
+.passage .dates, .missions .dates { color: var(--encre-2); font-weight: 400; white-space: nowrap; }
+.passage .chez .dates { margin-left: 0.35rem; }
+.pour b { font-weight: 650; }
+.missions { display: grid; gap: 0.5rem; margin-top: 0.6rem; line-height: 1.4; }
+.missions b { font-weight: 650; }
+
+.bande {
+  margin: 2rem calc(var(--marge) * -1) 2.5rem calc((var(--marge) + 1.75rem) * -1);
+  border-block: 1px solid var(--rive);
+}
+.bande svg { width: 100%; height: auto; }
+.bande-region svg { background: var(--mer); }
+.bande-vallee svg { background: var(--papier); }
+.bande text { fill: var(--encre-2); font-size: 12px; font-stretch: 80%; }
+.bande .jalon-bande text {
+  fill: var(--encre);
+  stroke: var(--papier);
+  stroke-width: 4px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  font-size: 15px;
+  font-stretch: 108%;
+  font-weight: 700;
+}
+.jalon-bande circle { fill: var(--papier); stroke: var(--encre); stroke-width: 2.5px; }
+.ville-bande circle { fill: var(--papier); stroke: var(--encre-2); stroke-width: 1.5px; }
+.boussole path, .barre path { fill: none; stroke: var(--encre); stroke-width: 1.5px; }
+.bande .boussole text, .bande .barre text { fill: var(--encre); font-weight: 600; }
+.trace-fixe { fill: none; stroke: var(--rouge); stroke-width: 5px; stroke-linejoin: round; stroke-linecap: round; }
+.js .trace-fixe { display: none; }
+
+@media (min-width: 40rem) {
+  .depart { padding-top: 6rem; }
+  .parcours { padding-top: 5rem; }
+  .etape {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 44%);
+    align-items: center;
+    column-gap: 2.5rem;
+  }
+  .etape:last-child { grid-template-columns: minmax(0, 34rem); padding-block: 2.5rem; }
+  .bande { margin: 0 0 1.25rem; border: 1px solid var(--rive); }
+  .numero { position: static; transform: none; align-self: center; }
+}
+
+@media (min-width: 62.5rem) {
+  .voyage { --h-depart: max(100svh, 40rem); --y-ploemeur: 130svh; }
+  .depart h1 { font-size: min(8.7vw, 17.5svh, 11rem); white-space: nowrap; }
+  .depart h1 span { display: inline; }
+  .depart { padding-top: clamp(4.5rem, 10svh, 7rem); }
+  .depart-texte { width: 38%; min-width: 26rem; margin-top: clamp(2.25rem, 6svh, 4rem); }
+  .invitation {
+    position: absolute;
+    display: block;
+    top: 38svh;
+    right: var(--marge);
+    width: 17rem;
+    line-height: 1.4;
+  }
+  .parcours { padding-inline: var(--marge); }
+}
+
+/* Grand écran, mouvement accepté : la feuille reste en place, le trait avance. */
+@media (min-width: 62.5rem) and (min-aspect-ratio: 13/10) and (prefers-reduced-motion: no-preference) {
+  .js .voyage { --h-depart: 100svh; }
+  .js .feuille, .js .voie {
+    position: sticky;
+    top: -100svh;
+    align-self: start;
+    height: 200svh;
+  }
+  .js .voie { overflow: hidden; }
+  .js .bande { display: none; }
+
+  .js .fond-region { transform-origin: 92.5% var(--y-chapelle, 60%); will-change: transform; }
+  .js .fond-vallee {
+    display: block;
+    top: 100svh;
+    left: 0;
+    width: 100%;
+    height: 100svh;
+    background: var(--papier);
+    visibility: hidden;
+    will-change: transform, opacity;
+  }
+  .js .noms-vallee { display: block; visibility: hidden; }
+  .js .noms-vallee > * { left: 0; top: 0; }
+
+  .js .jalons { display: block; position: absolute; inset: 0; }
+  .js .jalon { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 0.25s; }
+  .js .jalon[data-visible] { opacity: 1; }
+  .js .jalon i {
+    position: absolute;
+    left: -9px;
+    top: -9px;
+    width: 18px;
+    height: 18px;
+    border: 3px solid var(--encre);
+    border-radius: 50%;
+    background: var(--papier);
+  }
+  .js .jalon b {
+    position: absolute;
+    left: 18px;
+    top: 0;
+    padding: 0.1rem 0.4rem 0.15rem;
+    background: var(--papier);
+    font-size: 1.125rem;
+    font-stretch: 112%;
+    font-weight: 720;
+    line-height: 1.2;
+    white-space: nowrap;
+    transform: translateY(-50%);
+  }
+  .js .jalon[data-cote='gauche'] b { left: auto; right: 18px; }
+  .js .jalon[data-cote='haut'] b { left: 0; top: -30px; transform: translate(-50%, -50%); }
+
+  .js .parcours { padding: 0 0 0 var(--marge); }
+  .js .parcours-tete { display: grid; align-content: end; width: 31vw; min-height: 86svh; padding-bottom: 6svh; }
+  .js .parcours-tete h2 { font-size: clamp(2rem, 3.6vw, 4rem); }
+  .js .etapes { margin: 0; padding-bottom: 34svh; }
+  .js .etape { display: grid; grid-template-columns: none; align-content: center; min-height: 100svh; padding: 0; }
+  .js .cartouche {
+    width: clamp(20rem, 30vw, 29rem);
+    padding: 1.4rem 1.5rem 1.5rem;
+    border: 1px solid var(--rive);
+    background: var(--papier);
+    font-size: 1rem;
+  }
+}

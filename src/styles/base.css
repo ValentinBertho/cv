@@ -1,0 +1,153 @@
+@font-face {
+  font-family: Archivo;
+  src: url('../polices/archivo.woff2') format('woff2');
+  font-weight: 400 800;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* Papier clair et froid, encre vert sombre, eau bleu-gris. */
+  --papier: light-dark(#f1f4f2, #0e1916);
+  --papier-vif: light-dark(#fbfcfb, #15231f);
+  --encre: light-dark(#10241e, #e6eee9);
+  --encre-2: light-dark(#42564d, #a9bab1);
+  --filet: light-dark(#c2cdc6, #2b3f37);
+  --mer: light-dark(#cfdade, #0a1417);
+  --rive: light-dark(#8ba3ab, #38555f);
+  --courbe: light-dark(#bdcac2, #22342d);
+  --courbe-forte: light-dark(#97ab9f, #345045);
+
+  /* Le rouge des balises de GR. Il ne sert qu'au trait. */
+  --rouge: light-dark(#d90b2e, #ff3048);
+
+  --marge: clamp(1.25rem, 5vw, 4.5rem);
+  --rail: calc(var(--marge) / 2);
+  --trait: 5px;
+}
+:root[data-lampe='jour'] { color-scheme: light; }
+:root[data-lampe='nuit'] { color-scheme: dark; }
+
+@supports not (color: light-dark(#000, #fff)) {
+  :root {
+    color-scheme: light;
+    --papier: #f1f4f2;
+    --papier-vif: #fbfcfb;
+    --encre: #10241e;
+    --encre-2: #42564d;
+    --filet: #c2cdc6;
+    --mer: #cfdade;
+    --rive: #8ba3ab;
+    --courbe: #bdcac2;
+    --courbe-forte: #97ab9f;
+    --rouge: #d90b2e;
+  }
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 4.5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: var(--papier);
+  color: var(--encre);
+  font: 400 1.0625rem/1.5 Archivo, 'Helvetica Neue', Arial, sans-serif;
+  font-stretch: 100%;
+}
+
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+img, svg { display: block; }
+img { max-width: 100%; height: auto; }
+button, input { font: inherit; font-stretch: inherit; color: inherit; }
+button { cursor: pointer; }
+p { text-wrap: pretty; }
+
+h1, h2, h3 { text-wrap: balance; }
+h2 {
+  font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem);
+  font-stretch: 125%;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+}
+
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 3px; }
+
+:focus-visible {
+  outline: 3px solid var(--encre);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.bouton,
+.bouton-nu {
+  display: inline-block;
+  min-height: 2.875rem;
+  padding: 0.65rem 1.15rem;
+  border: 2px solid var(--encre);
+  border-radius: 3px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.bouton { background: var(--encre); color: var(--papier); }
+.bouton-nu { background: none; }
+.bouton:hover { background: var(--papier-vif); color: var(--encre); }
+.bouton-nu:hover { background: var(--encre); color: var(--papier); }
+.lien-fort { font-weight: 600; text-decoration-thickness: 2px; }
+
+/* Les temps, les dates et les mesures : étroits, à chasse fixe. */
+.dates, .annees, .compteur, dd, .numero-doc, .chrono input, table td:last-child {
+  font-stretch: 75%;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.pile { color: var(--encre-2); font-size: 0.9375rem; font-stretch: 80%; line-height: 1.45; }
+.pile span:not(:last-child)::after { content: ','; }
+
+.trait {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.trait path {
+  fill: none;
+  stroke: var(--rouge);
+  stroke-width: var(--trait);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.trait .pointe { fill: var(--rouge); stroke: var(--papier); stroke-width: 2.5px; }
+html:not(.js) .trait { display: none; }
+
+.evitement {
+  position: fixed;
+  z-index: 20;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.6rem 1rem;
+  background: var(--encre);
+  color: var(--papier);
+  transform: translateY(-200%);
+}
+.evitement:focus { transform: none; }
