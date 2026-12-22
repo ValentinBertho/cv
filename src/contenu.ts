@@ -468,8 +468,15 @@ export const contenu: Contenu = {
   competences: {
     titre: 'Chaque techno mène à ce que j’en ai fait.',
     intro: 'Pas de note sur cinq. Cliquez, vous arrivez au projet.',
-    // Compétences du CV sans projet précis à montrer : dans le PDF seulement.
-    autres: ['Entity Framework', 'Swagger', 'Postman', 'SOAP UI', 'Jira', 'Confluence', 'Méthodes agiles'],
+    // Regroupement du PDF. `autres` : ce que le CV cite sans qu'un projet du site le montre.
+    familles: [
+      { nom: 'Serveur et scripts', technos: ['java', 'spring', 'hibernate', 'csharp', 'dotnet', 'rust', 'delphi', 'powershell', 'vbs'], autres: ['Entity Framework', 'API REST'] },
+      { nom: 'Web, mobile, bureau', technos: ['angular', 'typescript', 'react', 'reactnative', 'vue', 'thymeleaf', 'leaflet', 'd3', 'tauri'], autres: ['HTML', 'CSS'] },
+      { nom: 'Données', technos: ['sqlserver', 'postgresql'], autres: ['SSMS'] },
+      { nom: 'Logiciels métier', technos: ['office', 'sharepoint', 'sage'], autres: ['ERP', 'Office 365', 'LUCCA', 'CHORUS'] },
+      { nom: 'Tests et livraison', technos: ['docker', 'azure', 'gitlab', 'jenkins'], autres: ['Swagger', 'Postman', 'SOAP UI'] },
+      { nom: 'Méthode', technos: [], autres: ['Recueil du besoin', 'Méthodes agiles', 'Jira', 'Confluence'] },
+    ],
   },
 
   arrivee: {
@@ -492,7 +499,7 @@ export const contenu: Contenu = {
     sources: [
       'Côtes, rivières, routes : © contributeurs OpenStreetMap, distribués par Overture Maps.',
       'Relief : Copernicus DEM, © DLR e.V. 2010-2014 et © Airbus Defence and Space GmbH 2014-2018, fourni dans le cadre de Copernicus par l’Union européenne et l’ESA.',
-      'Police : Archivo, par Omnibus-Type.',
+      'Police : Archivo, par Omnibus-Type. Signature au clavier : EMS Allure, par Sheldon B. Michaels, d’après Allura.',
     ],
     vie_privee: 'Ni cookie, ni traceur.',
   },

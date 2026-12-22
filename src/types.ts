@@ -198,7 +198,12 @@ export interface Contenu {
     systemes: Record<Systeme, string>;
     outils: Outil[];
   };
-  competences: { titre: string; intro: string; autres: string[] };
+  competences: {
+    titre: string;
+    intro: string;
+    /** Regroupement des technologies dans le PDF. */
+    familles: { nom: string; technos: Techno[]; autres: string[] }[];
+  };
   arrivee: {
     titre: string;
     carte: string;

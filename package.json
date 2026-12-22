@@ -4,6 +4,7 @@
   "version": "2.0.0",
   "type": "module",
   "description": "Le CV de Valentin Bertho : une seule ligne, du départ à l'arrivée.",
+  "engines": { "node": ">=22.18" },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node scripts/documents.mjs",
