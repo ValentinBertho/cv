@@ -1,6 +1,6 @@
 # CV de Valentin Bertho : une seule ligne
 
-Le site : <https://valentinbertho.github.io/cv/>
+Le site : <https://cv-pi-black.vercel.app/>
 
 Un trait rouge continu traverse toute la page. C'est une trace GPS sur une vraie carte de Bretagne, puis le profil altimétrique du même parcours, une courbe d'allure, une signature, un balayage d'analyse, un message entre logiciels, et enfin le cadre d'une carte de finisher.
 
@@ -58,7 +58,7 @@ Deux lignes attendent une réponse : `recherche` et `disponibilite`. Tant qu'ell
 | `src/carte/` | fonds de carte simplifiés, tracé des routes et profil altimétrique |
 | `scripts/` | prépare la carte, la police, l'alphabet de la signature, la référence VDOT, le PDF |
 
-Les scripts de `scripts/` ne servent qu'à refaire les fichiers déjà enregistrés dans le dépôt. Seul `scripts/documents.mjs` tourne à chaque build.
+Les scripts de `scripts/` ne servent qu'à refaire les fichiers déjà enregistrés dans le dépôt. Seuls `documents.mjs` (le PDF et les images) et `hebergement.ts` (l'adresse du site) servent à chaque build.
 
 `src/moteur/vdot.ts` est le portage de `VdotEngine.java` (dépôt coach-app). `tests/vdot-reference.json` contient les résultats de la classe Java d'origine, et les tests comparent les deux. Pour la régénérer :
 
@@ -68,7 +68,9 @@ scripts/vdot/generer-reference.sh ../coach-app
 
 ## Mise en ligne
 
-[`.github/workflows/site.yml`](.github/workflows/site.yml) vérifie chaque branche et publie `main`. Dans Settings → Pages, la source doit être « GitHub Actions ».
+Vercel publie `main`, et un aperçu de chaque autre branche. [`vercel.json`](vercel.json) y ajoute le navigateur qui imprime le PDF.
+
+[`.github/workflows/site.yml`](.github/workflows/site.yml) vérifie chaque branche et publie aussi `main` sur GitHub Pages, sous `/cv/`. Dans Settings → Pages, la source doit être « GitHub Actions ». Sinon, l'adresse GitHub renvoie vers celle de Vercel.
 
 ## Sources et licences
 

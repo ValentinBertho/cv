@@ -1,24 +1,30 @@
 /**
  * Après `vite build` : imprime le CV en PDF, dessine l'image de partage et les icônes.
  * Tout vient de `src/contenu.ts`. Un Chrome, un Chromium ou un Edge installé suffit.
+ * Vercel n'en a pas : `vercel.json` y installe `@sparticuz/chromium`.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
-import { contenu } from '../src/contenu.ts';
 import { rendrePapier } from '../src/rendu/papier.ts';
 import { PARTAGE, rendrePartage } from '../src/rendu/partage.ts';
+import { contenu } from './hebergement.ts';
 
 const racine = new URL('..', import.meta.url);
 const sortie = new URL('dist/', racine);
 const lire = (chemin) => readFileSync(new URL(chemin, racine));
 const donnees = (chemin, type) => `data:${type};base64,${lire(chemin).toString('base64')}`;
 
+async function embarque() {
+  const { default: paquet } = await import('@sparticuz/chromium');
+  return { executablePath: await paquet.executablePath(), args: paquet.args };
+}
+
 async function ouvrir() {
   const chemin = [process.env.CHROMIUM, '/opt/pw-browsers/chromium'].find((c) => c && existsSync(c));
-  const essais = [...(chemin ? [{ executablePath: chemin }] : []), { channel: 'chrome' }, { channel: 'msedge' }, { channel: 'chromium' }];
-  for (const options of essais) {
+  const essais = [...(chemin ? [{ executablePath: chemin }] : []), { channel: 'chrome' }, { channel: 'msedge' }, { channel: 'chromium' }, embarque];
+  for (const essai of essais) {
     try {
-      return await chromium.launch(options);
+      return await chromium.launch(typeof essai === 'function' ? await essai() : essai);
     } catch {
       /* navigateur suivant */
     }
