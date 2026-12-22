@@ -2,6 +2,7 @@ import { totaux } from '../moteur/devis.ts';
 import { calculerSeance, TEMPS_DEFAUT, TEMPS_MAX, TEMPS_MIN } from '../moteur/seance.ts';
 import { formaterAllure, formaterTemps } from '../moteur/vdot.ts';
 import type { Changement, Contenu, LigneDevis, Produit, Verdict } from '../types.ts';
+import { crete } from './carte.ts';
 import { html, nomsTechnos, prix, t, textes } from './outils.ts';
 
 const tete = (p: Produit): string => html`<header class="produit-tete">
@@ -171,8 +172,9 @@ function diwall({ diwall: p }: Contenu): string {
 
 export const rendreProduits = (c: Contenu): string => html`<section class="projets" id="projets" aria-labelledby="titre-projets">
   <header class="projets-tete">
+    ${crete()}
     <h2 id="titre-projets">${c.projets.titre.map((x) => `<span>${t(x)}</span>`).join(' ')}</h2>
-    <p>${t(c.projets.intro)}</p>
+    <div><p>${t(c.projets.intro)}</p><noscript><p>${t(c.projets.sansScript)}</p></noscript></div>
   </header>
   ${dari(c)}
   ${atelier(c)}

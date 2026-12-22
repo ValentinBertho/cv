@@ -172,6 +172,7 @@ export const contenu: Contenu = {
   projets: {
     titre: ['Le soir, je construis mes propres produits.', 'Et je les mets en production.'],
     intro: 'En voici trois. Je ne les résume pas : essayez-les, le trait vous sert d’outil.',
+    sansScript: 'JavaScript est coupé dans votre navigateur : les démos restent sur leur exemple.',
   },
 
   // Relevé du 14 décembre 2026, dépôt coach-app, commit e84d93d.

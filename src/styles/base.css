@@ -26,6 +26,8 @@
   --marge: clamp(1.25rem, 5vw, 4.5rem);
   --rail: calc(var(--marge) / 2);
   --trait: 5px;
+  /* Hauteur de 80 m sur le profil du parcours. */
+  --h-crete: clamp(4rem, 9vw, 9.5rem);
 }
 @media (max-width: 39.99rem) {
   :root { --trait: 4px; }

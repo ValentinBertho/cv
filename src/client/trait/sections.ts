@@ -1,7 +1,7 @@
 /** Le dessin du trait, section par section. Chaque fonction part de l'abscisse d'arrivée. */
-import { bandes, calerBande, calerFeuille, feuille, lieux, placer, troncons } from '../../carte/geometrie.ts';
+import { bandes, calerBande, calerFeuille, feuille, lieux, placer, profil, troncons } from '../../carte/geometrie.ts';
 import { borner, melanger } from '../boucle.ts';
-import { arrondir, lisser, trembler, type Ancre, type Point } from './polyligne.ts';
+import { arrondir, lisser, traversee, trembler, type Ancre, type Point } from './polyligne.ts';
 import type { Dessinateur, Plan } from './segment.ts';
 
 const RACCORD = 3;
@@ -48,18 +48,19 @@ export const voyage: Dessinateur = (l) => {
   const cote = route[0]!;
   const bord = l.etroit ? W - rail : Math.min(W - rail, droite + 0.06 * W);
   a.puis(
-    gps([
-      [-14, base], [droite * 0.55, base - 1], [Math.min(droite, bord - 30), base],
-      [bord - 6, base + 26], [bord, base + 70], [bord, Math.max(base + 90, cote[1] - 0.24 * W)],
-      [cote[0] + 0.2 * W, cote[1] - 0.1 * W], cote,
-    ]),
+    W >= 1000
+      ? traversee(W, Math.min(W - 60, droite), base + 0.08 * nom.height, cote)
+      : gps([
+          [-14, base], [droite * 0.55, base - 1], [Math.min(droite, bord - 30), base],
+          [bord - 6, base + 26], [bord, base + 70], [bord, Math.max(base + 90, cote[1] - 0.24 * W)],
+          [cote[0] + 0.2 * W, cote[1] - 0.1 * W], cote,
+        ]),
     cote[1],
   );
   const [px, py] = placer(s, lieux.ploemeur);
   a.puis(route.slice(1), py);
 
   const etapes = [...document.querySelectorAll<HTMLElement>('.etape')];
-  let x = l.etroit ? rail : px;
   if (l.etroit) {
     const premier = l.cadre(etapes[0]!.querySelector('.numero')!);
     a.puis(gps([[px, py], [px - 0.13 * W, py + 26], [rail + 24, py + 62], [rail, py + 116], [rail, premier.top - 10]], 2).slice(1), premier.top);
@@ -90,23 +91,44 @@ export const voyage: Dessinateur = (l) => {
     if (l.etroit) {
       a.puis(gps([fin, [fin[0] - 30, fin[1] + 24], [rail + 6, r.bottom], [rail, r.bottom + 44]], i + 5).slice(1), r.bottom + 44);
     }
-    x = l.etroit ? rail : fin[0];
   });
+  // Le trait finit au pied du profil, dont le premier point dépasse sur la carte.
   const [fx, fy] = a.points[a.points.length - 1]!;
-  const sortie = l.etroit ? rail : W - rail;
-  a.puis(gps([[fx, fy], [l.etroit ? x : x + 20, fy + 60], [sortie, Math.max(fy + 90, H - 120)], [sortie, H + RACCORD]], 9).slice(1), H);
+  const crete = hauteurCrete();
+  const pied = H - (1 - profil.points[0]![1]) * crete;
+  if (l.etroit) a.puis(gps([[fx, fy], [rail, (fy + pied) / 2], [rail, pied]], 9).slice(1), pied);
+  else {
+    // Il contourne le texte de la dernière étape par la droite, puis passe entre lui et la crête.
+    const dernier = texteDe(etapes[etapes.length - 1]!.querySelector('.cartouche')!);
+    const cote = Math.min(W - rail, Math.max(fx, dernier.right + 44));
+    const haut = H - crete;
+    a.puis(
+      gps([
+        [fx, fy], [melanger(fx, cote, 0.7), fy + 70], [cote, fy + 170], [cote, Math.max(fy + 190, haut - 170)], [cote - 56, haut - 66],
+        [0.56 * W, haut - 30], [0.3 * W, haut - 20], [rail + 50, haut - 6], [rail, pied],
+      ], 9).slice(1),
+      pied,
+    );
+  }
   return a.plan;
 };
 
-/** Du bord droit au bord gauche, sous le titre. */
+const hauteurCrete = (): number => document.querySelector('[data-crete]')!.getBoundingClientRect().height;
+
+/** Le profil du parcours, d'un bord à l'autre ; puis le trait revient à gauche, sous le texte. */
 export const projets: Dessinateur = (l) => {
-  const { entree: x0, largeur: W, hauteur: H, rail } = l;
-  if (l.etroit) return { points: gps([[x0, -RACCORD], [x0, 40], [rail, H / 2], [rail, H - 40], [rail, H + RACCORD]]) };
+  const { largeur: W, hauteur: H, rail } = l;
+  const r = l.cadre('[data-crete]');
+  const crete = profil.points.map(([x, y]): Point => [r.left + x * r.width, r.top + y * r.height]);
+  const fin = crete[crete.length - 1]!;
+  const droite = fin[0];
   const titre = l.cadre('h2');
-  const texte = l.cadre('header > p, p');
-  const y = titre.bottom + (texte.top > titre.bottom ? (texte.top - titre.bottom) / 2 : 40);
+  const texte = l.cadre('p');
+  const y = l.etroit ? (texte.bottom + H) / 2 : titre.bottom + (texte.top > titre.bottom ? (texte.top - titre.bottom) / 2 : 40);
+  const coude = l.etroit ? 34 : 130;
   return new Assemblage()
-    .puis(gps([[x0, -RACCORD], [x0, 60], [x0 + 6, y - 190], [x0 - 60, y - 40], [x0 - 220, y + 4], [W * 0.45, y], [rail + 130, y + 6], [rail + 14, y + 74], [rail, y + 150], [rail, H - 30], [rail, H + RACCORD]]), H)
+    .puis(crete, crete[0]![1] + 0.3 * r.width)
+    .puis(gps([fin, [droite, 60], [droite, y - 1.6 * coude], [droite - 0.45 * coude, y - 0.3 * coude], [droite - 1.7 * coude, y + 3], [W * 0.5, y], [rail + coude, y + 4], [rail + 0.1 * coude, y + 0.55 * coude], [rail, y + 1.1 * coude], [rail, Math.max(y + 1.2 * coude, H - 20)], [rail, H + RACCORD]], 4).slice(1), H)
     .plan;
 };
 
@@ -121,10 +143,12 @@ export const entreprise: Dessinateur = (l) => {
   const [premier, dernier] = [noeuds[0]!, noeuds[noeuds.length - 1]!];
   const tete = l.cadre('.entreprise-tete');
   const y = (tete.bottom + l.cadre('.sequence').top) / 2;
-  const sortie = l.etroit ? rail : dernier[0];
+  // Petit écran et tablette : les lignes de vie sont serrées à gauche, le trait reprend la marge.
+  const serre = l.cadre('.outils').width * 0.3 > dernier[0];
+  const sortie = serre ? rail : dernier[0];
   const angles: Point[] = [[x0, -RACCORD], [x0, y], [premier[0], y], ...noeuds];
   const bas = Math.min(H - 30, dernier[1] + 120);
-  if (l.etroit) angles.push([dernier[0], bas], [sortie, bas]);
+  if (serre) angles.push([dernier[0], bas], [sortie, bas]);
   angles.push([sortie, H + RACCORD]);
   const points = arrondir(angles, (i) => (i < 3 ? 60 : 14));
   // Chaque message part quand son texte arrive au milieu de l'écran.
@@ -155,7 +179,8 @@ export const arrivee: Dessinateur = (l) => {
     [[c.left, c.top + r], [c.left, c.bottom], [c.right, c.bottom], [c.right, c.top], [c.left, c.top], [c.left, c.top + r + 1]],
     r,
   );
-  const approche = lisser([[x0, -RACCORD], [x0, c.top - 90], [melanger(x0, c.left, 0.3), c.top - 50], [melanger(x0, c.left, 0.85), c.top - 12], [c.left, c.top + r]]);
+  const d = Math.min(90, c.top);
+  const approche = lisser([[x0, -RACCORD], [x0, c.top - 0.9 * d], [melanger(x0, c.left, 0.3), c.top - 0.55 * d], [melanger(x0, c.left, 0.85), c.top - 0.13 * d], [c.left, c.top + r]]);
   const points = [...approche, ...tour.slice(1)];
   return {
     points,

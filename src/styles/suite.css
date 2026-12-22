@@ -32,7 +32,8 @@
   border-radius: 50%;
   background: var(--papier);
 }
-html:not(.js) .noeud, html:not(.js) .outils::before { display: none; }
+html:not(.js) :is(.noeud, .systemes) { display: none; }
+html:not(.js) .outils::before { display: none; }
 html:not(.js) .outil { padding-left: 0; }
 .outil h3 { font-size: 1.5rem; font-stretch: 114%; font-weight: 750; letter-spacing: -0.015em; line-height: 1.1; }
 .outil-trajet { margin-top: 0.25rem; color: var(--encre-2); font-stretch: 85%; font-weight: 600; }
@@ -67,7 +68,7 @@ html:not(.js) .outil { padding-left: 0; }
 html:not(.js) .index { border-top: 2px solid var(--encre); }
 .index > div {
   display: grid;
-  grid-template-columns: minmax(7rem, 11rem) 1fr;
+  grid-template-columns: 6.5rem 1fr;
   gap: 0 1rem;
   padding: 0.6rem 0 0.65rem;
   border-bottom: 1px solid var(--filet);
@@ -75,7 +76,10 @@ html:not(.js) .index { border-top: 2px solid var(--encre); }
 }
 .index dt { font-stretch: 108%; font-weight: 700; line-height: 1.4; }
 .index dd { font-stretch: 86%; }
-.index a { text-decoration-color: var(--courbe-forte); }
+.index a { text-decoration-color: var(--courbe-forte); white-space: nowrap; }
+@media (min-width: 40rem) {
+  .index > div { grid-template-columns: 11rem 1fr; }
+}
 @media (min-width: 62.5rem) {
   .index { columns: 2; column-gap: 4rem; }
 }
@@ -99,6 +103,7 @@ html:not(.js) .index { border-top: 2px solid var(--encre); }
 .finisher-signature svg { width: 100%; height: auto; margin-top: 0.75rem; }
 .finisher-signature path { fill: none; stroke: var(--encre); stroke-width: 1.6px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 html:not(.js) .finisher { display: none; }
+html:not(.js) .arrivee { grid-template-columns: 1fr; }
 .contact h2 { max-width: 11em; }
 .contact > p { margin-top: 1rem; font-size: 1.25rem; }
 .contact-courriel a {
@@ -109,8 +114,14 @@ html:not(.js) .finisher { display: none; }
   letter-spacing: -0.01em;
 }
 .contact-liens { display: flex; gap: 1.75rem; }
+@media (min-width: 48rem) {
+  .arrivee { grid-template-columns: 20rem minmax(0, 1fr); gap: 3.5rem; align-items: center; }
+  .contact h2 { font-size: clamp(2rem, 4.9vw, 4rem); }
+  .contact-courriel a { font-size: clamp(1.25rem, 3.6vw, 2.5rem); }
+}
 @media (min-width: 62.5rem) {
   .arrivee { grid-template-columns: 27rem 1fr; gap: clamp(4rem, 9vw, 9rem); align-items: center; }
+  .contact h2 { font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem); }
 }
 
 .pied { padding: 2rem var(--marge) 2.5rem; border-top: 1px solid var(--filet); color: var(--encre-2); font-size: 0.875rem; font-stretch: 90%; }

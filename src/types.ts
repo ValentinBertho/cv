@@ -151,7 +151,7 @@ export interface Contenu {
   };
   depart: { invitation: string; liens: Lien[] };
   parcours: { titre: string; intro: string; etapes: Etape[] };
-  projets: { titre: string[]; intro: string };
+  projets: { titre: string[]; intro: string; sansScript: string };
   dari: Produit & {
     question: string;
     seance: { nom: string; legende: string };

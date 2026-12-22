@@ -36,7 +36,7 @@ export const reperes = trace.reperes as unknown as Record<'region' | 'vallee', R
 /** Où écrire le nom des eaux. */
 export const eaux: Record<string, Point> = {
   Manche: [300, 11200],
-  'Océan Atlantique': [-2900, -11900],
+  'Océan Atlantique': [-3000, -9300],
   Erdre: [9640, -7960],
   Loire: [9080, -8800],
 };
@@ -48,6 +48,31 @@ export const UNITE_VALLEE = 10;
 export const kilometres = Math.round(
   trace.km.ploemeurVannes + trace.km.vannesChapelle + trace.km.chapelleNantes + trace.km.nantesChapelle,
 );
+
+/* ------------------------------------------------------------------ profil */
+
+const { altitudes, pas, haut } = trace.profil;
+const longueurProfil = (altitudes.length - 1) * pas;
+/** Altitude du haut du dessin, en mètres. */
+const SOMMET = 80;
+
+/** Point du profil au kilomètre `km` : fraction de la longueur, puis fraction de la hauteur en partant du haut. */
+const surProfil = (km: number): Point => [km / longueurProfil, 1 - altitudes[Math.round(km / pas)]! / SOMMET];
+
+/** Le profil altimétrique du parcours, dans un carré de côté 1. */
+export const profil = {
+  points: altitudes.map((_, i) => surProfil(i * pas)),
+  /** Point haut, en mètres, et sa place. */
+  haut,
+  sommet: surProfil(altitudes.indexOf(Math.max(...altitudes)) * pas),
+  /** Où passent les étapes. */
+  jalons: {
+    ploemeur: surProfil(0),
+    vannes: surProfil(trace.km.ploemeurVannes),
+    chapelle: surProfil(trace.km.ploemeurVannes + trace.km.vannesChapelle),
+    nantes: surProfil(trace.km.ploemeurVannes + trace.km.vannesChapelle + trace.km.chapelleNantes),
+  } satisfies Record<Lieu, Point>,
+};
 
 /** z → αz + β, avec α = (ar, ai) et β = (br, bi). */
 export interface Similitude {

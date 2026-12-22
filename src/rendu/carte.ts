@@ -1,6 +1,6 @@
 /** Fonds de carte et bandes, dessinés au build : ils s'affichent sans JavaScript. */
 import {
-  bandes, calerBande, chemin, eaux, echelle, feuille, lieux, matrice, nord, placer, reperes, troncons,
+  bandes, calerBande, chemin, eaux, echelle, feuille, kilometres, lieux, matrice, nord, placer, profil, reperes, troncons,
   type Bande, type Point,
 } from '../carte/geometrie.ts';
 import region from '../carte/region.json' with { type: 'json' };
@@ -41,7 +41,7 @@ const VILLES_FEUILLE = [
 
 /** La grande feuille : elle porte le départ et, sur grand écran, tout le parcours. */
 export const grandeFeuille = (): string => html`<div class="feuille" aria-hidden="true" data-feuille>
-  <svg class="fond fond-region" viewBox="${feuille.cadre.join(' ')}"><use href="#fond-region"/></svg>
+  <svg class="fond fond-region" viewBox="${feuille.cadre.join(' ')}"><use href="#fond-region"/><path class="trace-fixe" d="${chemin(troncons.approche.map(([x, y]): Point => [x / 5, -y / 5]), 0)}"/></svg>
   <div class="noms noms-region">
     ${VILLES_FEUILLE.map((v) => `<span class="ville" style="${surFeuille(reperes.region[v]!)}">${t(v)}</span>`)}
     ${['Manche', 'Océan Atlantique'].map((m) => `<span class="mer" style="${surFeuille(eaux[m]!)}">${t(m)}</span>`)}
@@ -88,6 +88,22 @@ export function bande(b: Bande): string {
     <span class="boussole" style="--nord:${nord(s).toFixed(1)}deg"><i></i><b>N</b></span>
     <span class="barre" style="width:${barre.toFixed(2)}%">${t(`${b.barre} km`)}</span>
   </div>
+</figure>`;
+}
+
+/** Le profil du parcours : la crête de la bande sombre. Le trait la suit. */
+export function crete(): string {
+  const points = profil.points.map(([x, y]): Point => [x * 1000, y * 100]);
+  const [premier, dernier] = [points[0]!, points.at(-1)!];
+  // Les bouts dépassent de l'écran : la bande va d'un bord à l'autre.
+  const bord: Point[] = [[-100, 101], [-100, premier[1]], ...points, [1100, dernier[1]], [1100, 101]];
+  const place = ([x, y]: Point) => `left:${(x * 100).toFixed(2)}%;top:${(y * 100).toFixed(1)}%`;
+  return html`<figure class="crete" role="img" aria-label="${t(
+    `Profil altimétrique des ${kilometres} km : ${profil.haut} m au point haut.`,
+  )}">
+  <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" data-crete><path class="trace-fixe" d="${chemin(bord)}"/></svg>
+  <span class="sommet" style="${place(profil.sommet)}">${t(`${profil.haut} m`)}</span>
+  ${(Object.keys(COMMUNES) as Lieu[]).map((l) => `<span class="lieu lieu-${l}" style="${place(profil.jalons[l])}"><b>${t(COMMUNES[l])}</b></span>`)}
 </figure>`;
 }
 

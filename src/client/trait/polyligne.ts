@@ -148,6 +148,20 @@ export function lisser(points: readonly Point[], pas = 7): Point[] {
   return sortie;
 }
 
+/** Grand écran : du nom à la baie de Saint-Brieuc, par la Manche. */
+export function traversee(largeur: number, droite: number, base: number, cote: Point): Point[] {
+  const chute = cote[1] - base;
+  const entre = (a: number, b: number, t: number) => a + (b - a) * t;
+  return trembler(
+    lisser([
+      [-14, base], [droite * 0.5, base - 2], [droite - 0.05 * largeur, base],
+      [entre(droite, largeur, 0.18), base + 0.12 * chute], [entre(cote[0], droite, 0.62), base + 0.36 * chute],
+      [cote[0] + 0.045 * largeur, base + 0.6 * chute], [cote[0] + 0.02 * largeur, base + 0.85 * chute], cote,
+    ]),
+    1.3,
+  );
+}
+
 /** Ligne brisée aux angles arrondis. Le rayon peut dépendre du sommet. */
 export function arrondir(points: readonly Point[], rayon: number | ((i: number) => number)): Point[] {
   const sortie: Point[] = [points[0]!];

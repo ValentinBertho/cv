@@ -3,12 +3,12 @@
  * du nom jusqu'à Nantes, avec un changement d'échelle à La Chapelle-sur-Erdre.
  */
 import {
-  calerFeuille, eaux, echelle, lieux, matrice, placer, poser, reperes, troncons, UNITE_VALLEE,
+  calerFeuille, eaux, echelle, lieux, matrice, placer, poser, profil, reperes, troncons, UNITE_VALLEE,
   type NomTroncon, type Point, type Similitude,
 } from '../../carte/geometrie.ts';
 import type { Lieu } from '../../types.ts';
 import { adoucir, amortir, borner, melanger } from '../boucle.ts';
-import { lisser, trembler } from './polyligne.ts';
+import { lisser, traversee, trembler } from './polyligne.ts';
 
 /** Les tronçons du voyage, dans l'ordre. Le premier et le dernier sont libres. */
 const ROUTES: NomTroncon[] = ['approche', 'ploemeurVannes', 'vannesChapelle', 'chapelleNantes', 'nantesChapelle'];
@@ -67,8 +67,10 @@ function lire(table: readonly (readonly [number, number])[], x: number): number 
 }
 
 export class Scene {
-  /** Abscisse à laquelle le trait quitte la feuille. */
+  /** Abscisse à laquelle le trait quitte la feuille : le pied du profil des 198 km. */
   sortie = 0;
+  /** Hauteur de ce point au-dessus du bas de la feuille. */
+  private pied = 0;
   private W = 0;
   private H = 0;
   private region: Similitude = TERRAIN;
@@ -110,7 +112,9 @@ export class Scene {
     const metresParPixel = Math.min(9070 / (0.46 * H), 19500 / (0.62 * W));
     this.vallee = poser(lieux.chapelle, [0.62 * W, 1.24 * H], 10 / metresParPixel);
     this.hautRegion = $.region.offsetTop;
-    this.sortie = 0.9 * W;
+    const crete = document.querySelector('[data-crete]')!.getBoundingClientRect();
+    this.sortie = crete.left;
+    this.pied = (1 - profil.points[0]![1]) * crete.height;
 
     // Du nom à la baie de Saint-Brieuc, par la Manche.
     const nom = hote.querySelector('#nom')!.getBoundingClientRect();
@@ -118,19 +122,7 @@ export class Scene {
     texte.selectNodeContents(hote.querySelector('#nom')!);
     const droite = Math.min(W - 60, texte.getBoundingClientRect().right);
     const base = nom.bottom + window.scrollY - haut + 0.17 * nom.height;
-    const cote = placer(this.region, troncons.approche[0]!);
-    const chute = cote[1] - base;
-    this.libre = mesurer(
-      trembler(
-        lisser([
-          [-14, base], [droite * 0.5, base - 2], [droite - 0.05 * W, base],
-          [melanger(droite, W, 0.18), base + 0.12 * chute],
-          [melanger(cote[0], droite, 0.62), base + 0.36 * chute],
-          [cote[0] + 0.045 * W, base + 0.6 * chute], [cote[0] + 0.02 * W, base + 0.85 * chute], cote,
-        ]),
-        1.3,
-      ),
-    );
+    this.libre = mesurer(traversee(W, droite, base, placer(this.region, troncons.approche[0]!)));
 
     // Le défilement auquel chaque étape est lue : sa carte de texte est au milieu de l'écran.
     const lecture = $.cartes.map((c) => {
@@ -146,7 +138,7 @@ export class Scene {
       [s2 + pause, VANNES], [s3 - pause, OLEAP],
       [s3 + 0.5 * H, OLEAP], [s4 - pause, NANTES],
       [s4 + pause, NANTES], [s5 - pause, MISMO],
-      [s5 + pause, MISMO], [hote.offsetHeight - 0.66 * H, SORTIE],
+      [s5 + pause, MISMO], [hote.offsetHeight - this.pied - 0.66 * H, SORTIE],
     ];
 
     const cadre = `0 0 ${W} ${H}`;
@@ -227,7 +219,7 @@ export class Scene {
   }
 
   private tracer(c: Similitude, ici: number): void {
-    const { H, W } = this;
+    const { H } = this;
     const total = this.atteint;
     let d = '';
     let bout: Point = [0, 0];
@@ -244,7 +236,7 @@ export class Scene {
       }
       if (f < 1) break;
     }
-    if (ici >= SORTIE) bout = [0.9 * W, 2 * H + 40];
+    if (ici >= SORTIE) bout = [-40, 2 * H];
     d = d && 'M' + d.slice(1);
     this.$.gaine.setAttribute('d', d);
     this.$.ligne.setAttribute('d', d);
@@ -252,17 +244,18 @@ export class Scene {
     this.$.pointe.setAttribute('cy', ecrire(bout[1]));
   }
 
-  /** Le tronçon n° i. Le dernier part de La Chapelle et sort par le bas de la feuille. */
+  /** Le tronçon n° i. Le dernier part de La Chapelle et rejoint le pied du profil, en bas à gauche. */
   private troncon(i: number, c: Similitude): Troncon {
     if (i === 0) return this.libre;
     if (i <= routes.length) return routes[i - 1]!;
     const { W, H, sortie } = this;
     const [x, y] = placer(c, lieux.chapelle);
+    const bas = 2 * H - this.pied;
     return mesurer(
       trembler(
         lisser([
-          [x, y], [x + 0.05 * W, y + 0.1 * H], [melanger(x, sortie, 0.8), melanger(y, 2 * H, 0.42)],
-          [sortie, 2 * H - 0.22 * H], [sortie, 2 * H - 40], [sortie, 2 * H + 4],
+          [x, y], [x - 0.05 * W, y + 0.02 * H], [x - 0.14 * W, y + 0.08 * H], [x - 0.25 * W, y + 0.22 * H],
+          [x - 0.36 * W, melanger(y, bas, 0.55)], [x - 0.48 * W, melanger(y, bas, 0.78)], [sortie + 0.03 * W, bas - 0.08 * H], [sortie, bas],
         ]),
         1.3,
       ),

@@ -155,7 +155,7 @@
 .invitation { display: none; }
 
 /* Parcours : une bande de carte par trajet, dans le sens de la marche */
-.parcours { padding: 3.5rem var(--marge) 1rem calc(var(--marge) + 1.75rem); }
+.parcours { padding: 3.5rem var(--marge) calc(var(--h-crete) + 1.5rem) calc(var(--marge) + 1.75rem); }
 .parcours-tete p { margin-top: 0.9rem; max-width: 30rem; }
 .etapes { margin-top: 2.5rem; }
 .etape { position: relative; }
@@ -208,6 +208,7 @@
 .bande { position: relative; }
 .reperes { position: absolute; inset: 0; overflow: hidden; }
 .trace-fixe { fill: none; stroke: var(--rouge); stroke-width: 5px; stroke-linejoin: round; stroke-linecap: round; }
+.feuille .trace-fixe { vector-effect: non-scaling-stroke; }
 .js .trace-fixe { display: none; }
 
 @media (min-width: 40rem) {
@@ -221,29 +222,28 @@
   }
   .etape:last-child { grid-template-columns: minmax(0, 34rem); padding-block: 2.5rem; }
   .bande { margin: 0 0 1.25rem; border: 1px solid var(--rive); }
+  .bande .jalon b { font-size: 0.875rem; font-stretch: 100%; }
   .numero { position: static; transform: none; align-self: center; }
 }
 
 @media (min-width: 62.5rem) {
-  .voyage { --h-depart: max(100svh, 40rem); --y-ploemeur: 130svh; }
+  .voyage { --y-ploemeur: max(130svh, 52rem); --h-depart: calc(var(--y-ploemeur) + 5.5rem); }
+  .parcours-tete { max-width: 48%; }
   .depart h1 { font-size: min(8.7vw, 17.5svh, 11rem); white-space: nowrap; }
   .depart h1 span { display: inline; }
   .depart { padding-top: clamp(4.5rem, 10svh, 7rem); }
   .depart-texte { width: 38%; min-width: 26rem; margin-top: clamp(2.25rem, 6svh, 4rem); }
-  .invitation {
-    position: absolute;
-    display: block;
-    top: 49svh;
-    right: var(--marge);
-    width: 17rem;
-    line-height: 1.4;
-  }
   .parcours { padding-inline: var(--marge); }
+}
+/* Il faut la place d'écrire à droite du trait. */
+@media (min-width: 62.5rem) and (min-aspect-ratio: 3/2) {
+  .invitation { position: absolute; display: block; top: 49svh; right: var(--marge); width: 17rem; line-height: 1.4; }
 }
 
 /* Grand écran, mouvement accepté : la feuille reste en place, le trait avance. */
 @media (min-width: 62.5rem) and (min-aspect-ratio: 13/10) and (prefers-reduced-motion: no-preference) {
-  .js .voyage { --h-depart: 100svh; }
+  .js .voyage { --h-depart: 100svh; --y-ploemeur: 130svh; }
+  .js .parcours-tete { max-width: none; }
   .js .feuille, .js .voie {
     position: sticky;
     top: -100svh;
@@ -279,7 +279,7 @@
   .js .voie .jalon[data-cote='bas'] b { top: 12px; left: -4px; }
   .js .voie .jalon[data-cote='haut'] b { top: -38px; left: -6px; }
   .js .voie .jalon[data-cote='gauche'] b { top: -40px; right: -14px; left: auto; }
-  .js .voie .barre { display: flex; right: auto; bottom: 1.5rem; left: 0; width: 1px; transform-origin: 0 0; }
+  .js .voie .barre { display: flex; right: auto; bottom: calc(var(--h-crete) + 1.5rem); left: 0; width: 1px; transform-origin: 0 0; }
 
   .js .parcours { padding: 0 0 0 var(--marge); }
   .js .parcours-tete { display: grid; align-content: end; width: 31vw; min-height: 64svh; padding-bottom: 6svh; }

@@ -8,6 +8,44 @@
   background: var(--fond);
   color: #e9f0ec;
 }
+/* Sa crête est le profil des 198 km. Elle monte sur le bas de la carte. */
+.crete {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: var(--rail);
+  right: var(--rail);
+  height: var(--h-crete);
+}
+.crete svg { position: absolute; width: 100%; height: 100%; overflow: visible; fill: var(--fond); }
+.crete .trace-fixe { fill: inherit; vector-effect: non-scaling-stroke; }
+.js .crete .trace-fixe { display: inline; stroke: none; }
+.crete span { position: absolute; line-height: 1; white-space: nowrap; }
+.sommet {
+  z-index: 2;
+  color: var(--encre);
+  font-size: 0.9375rem;
+  font-stretch: 75%;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-shadow: 0 0 3px var(--papier), 0 0 3px var(--papier), 0 0 5px var(--papier);
+  transform: translate(-50%, calc(-100% - 0.7rem));
+}
+.lieu { bottom: 0; width: 1px; background: color-mix(in srgb, currentColor 45%, transparent); }
+.lieu b {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  font-size: 0.875rem;
+  font-stretch: 85%;
+  font-weight: 500;
+}
+.lieu-ploemeur { background: none; }
+.lieu-chapelle b { right: 0; left: auto; }
+@media (max-width: 39.99rem) {
+  .lieu b { font-size: 0.8125rem; font-stretch: 75%; }
+  .lieu-nantes { display: none; }
+}
+.projets-tete .gaine { stroke-width: calc(var(--trait) + 2px); }
 .projets-tete h2 {
   position: relative;
   z-index: 2;
@@ -16,6 +54,7 @@
 }
 .projets-tete h2 span { display: block; }
 .projets-tete h2 span + span { margin-top: 0.3em; }
+.projets-tete noscript p { font-weight: 600; }
 .projets-tete p { position: relative; z-index: 2; max-width: 27rem; font-size: 1.125rem; }
 
 /* Un produit, une couleur, dans sa section seulement. */
@@ -67,15 +106,17 @@
 .points { display: grid; gap: 0.8rem; max-width: 34rem; }
 .points li { padding-left: 1.4rem; text-indent: -1.4rem; }
 .points li::before { content: '—'; display: inline-block; width: 1.4rem; text-indent: 0; color: var(--p-texte); }
-.chiffres { display: flex; flex-wrap: wrap; gap: 1.25rem 2.5rem; margin-top: 1.75rem; }
-.chiffres div { display: flex; flex-direction: column-reverse; }
+.chiffres { display: flex; gap: 1.25rem clamp(1rem, 4vw, 2.5rem); margin-top: 1.75rem; }
+.chiffres div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 .chiffres dd { color: var(--p-texte); font-size: 3.5rem; font-stretch: 68%; font-weight: 700; letter-spacing: -0.02em; line-height: 0.95; }
-.chiffres dt { font-size: 0.9375rem; font-stretch: 88%; }
+.chiffres dt { font-size: 0.9375rem; font-stretch: 85%; line-height: 1.3; }
 .produit .pile, .etat { margin-top: 1.5rem; }
 .etat { font-weight: 600; }
 .produit .liens { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 1.1rem; }
 .capture { align-self: start; }
 .capture img { border: 1px solid color-mix(in srgb, var(--p) 35%, transparent); border-radius: 6px; background: var(--p-voile); }
+@media (prefers-color-scheme: dark) { :root:not([data-lampe='jour']) .capture img { filter: brightness(0.84); } }
+:root[data-lampe='nuit'] .capture img { filter: brightness(0.84); }
 .capture figcaption { margin-top: 0.6rem; color: var(--encre-2); font-size: 0.9375rem; font-stretch: 88%; }
 
 .demo { margin-top: clamp(2.5rem, 6vw, 5rem); }
@@ -84,7 +125,7 @@
 @media (min-width: 62.5rem) {
   .projets-tete { grid-template-columns: 1fr 27rem; align-items: end; row-gap: 6.5rem; }
   .projets-tete h2 { grid-column: 1 / -1; }
-  .projets-tete p { grid-column: 2; }
+  .projets-tete > div { grid-column: 2; }
   .produit-dit { grid-template-columns: 17rem 1fr; gap: 2rem; max-width: 56rem; margin-top: 2.25rem; align-items: baseline; }
   .produit-suite { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 5rem; }
 }
@@ -166,7 +207,7 @@ html:not(.js) .courbe-aire { display: none; }
 .courbe-aire .etiquette b { font-stretch: 75%; font-variant-numeric: tabular-nums; font-weight: 700; }
 
 .equivalences { margin-top: 2.5rem; }
-.equivalences dl { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin-top: 0.75rem; }
+.equivalences dl { display: flex; gap: 1rem clamp(1.25rem, 5vw, 2.5rem); margin-top: 0.75rem; }
 .equivalences dt { font-weight: 600; }
 .equivalences dd { font-size: 2.25rem; font-stretch: 68%; font-weight: 650; line-height: 1.05; }
 .preuve { max-width: 38rem; margin-top: 1.75rem; }
@@ -175,12 +216,21 @@ html:not(.js) .courbe-aire { display: none; }
   .allure { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(2rem, 6vw, 6rem); }
   .chrono input[type='text'] { font-size: clamp(7rem, 15vw, 12.5rem); }
   .chrono input[data-long] { font-size: clamp(5.4rem, 11.6vw, 9.6rem); }
-  .allures { align-self: end; max-width: none; margin: 0 0 3.6rem; }
+  /* Tablette : les trois allures en colonne, à droite du temps. */
+  .allures { display: grid; align-self: end; gap: 0; max-width: none; margin: 0 0 3.6rem; }
+  .allures > div { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.3rem 0; border-top: 1px solid var(--p-voile); }
+  .allures dd b, .allures [data-vdot] { font-size: 3.25rem; }
+  .courbe, .equivalences, .allure .preuve { grid-column: 1 / -1; }
+  .courbe-aire { height: clamp(20rem, 46svh, 27rem); margin-block: 1.25rem 0; }
+}
+@media (min-width: 62.5rem) {
+  .allures { display: flex; align-items: end; gap: 1rem; }
+  .allures > div { display: block; padding: 0; border: 0; }
   .allures dt { max-width: none; }
   .allures dd { font-size: 1.25rem; }
-  .courbe { grid-column: 1 / -1; }
-  .courbe-aire { height: clamp(20rem, 46svh, 27rem); margin-block: 1.25rem 0; }
-  .preuve { align-self: end; margin: 0; }
+  .allures dd b, .allures [data-vdot] { font-size: 4.75rem; }
+  .equivalences { grid-column: 1; }
+  .allure .preuve { grid-column: 2; align-self: end; margin: 0; }
 }
 
 /* ------------------------------------------------------- Mon Petit Atelier */
@@ -191,7 +241,7 @@ html:not(.js) .courbe-aire { display: none; }
 .etats li[data-fait] b::after { content: ''; }
 .dossier .fictif { margin-top: 1.25rem; }
 
-.feuillet { position: relative; padding: 1.5rem 1.1rem 0; border-top: 12px solid var(--p); background: var(--papier-vif); }
+.feuillet { position: relative; margin-top: 2rem; padding: 1.5rem 1.1rem 0; border-top: 12px solid var(--p); background: var(--papier-vif); }
 .feuillet-tete { display: grid; gap: 0.9rem; }
 .feuillet-tete h4 { order: -1; font-size: 2rem; font-stretch: 118%; font-weight: 750; letter-spacing: -0.02em; line-height: 1.05; }
 .feuillet-tete .numero-doc { display: block; margin-top: 0.2rem; font-size: 1.0625rem; font-stretch: 78%; font-weight: 500; letter-spacing: 0; }
@@ -215,11 +265,13 @@ html:not(.js) .courbe-aire { display: none; }
 .clavier label { display: block; font-weight: 500; }
 .clavier input { width: 100%; max-width: 20rem; min-height: 2.875rem; margin-top: 0.35rem; padding: 0.5rem 0.75rem; border: 2px solid var(--encre-2); border-radius: 3px; background: var(--papier-vif); }
 .commandes-boutons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-html:not(.js) .commandes { display: none; }
+html:not(.js) :is(.commandes, .chrono button, .curseur, .aide, .accord, .pad, .erreur) { display: none; }
+html:not(.js) .feuillet { padding-bottom: 1.5rem; }
+html:not(.js) .chrono input { pointer-events: none; border-color: transparent; }
 
 @media (min-width: 62.5rem) {
   .signature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 5rem; align-items: start; }
-  .feuillet { grid-column: 2; padding-inline: 2.5rem; }
+  .feuillet { grid-column: 2; margin: 0; padding-inline: 2.5rem; }
   .feuillet-tete { grid-template-columns: 1fr 1fr; }
   .feuillet-tete h4 { grid-column: 1 / -1; font-size: 2.75rem; }
   .pad { margin-inline: -2.5rem; height: 12rem; }
@@ -230,9 +282,11 @@ html:not(.js) .commandes { display: none; }
 /* ------------------------------------------------------------------ Diwall */
 .analyse-question { font-size: clamp(1.75rem, 1.1rem + 2.4vw, 3.25rem); font-stretch: 116%; font-weight: 720; letter-spacing: -0.02em; line-height: 1.05; }
 .analyse-tete p + p { margin-top: 0.8rem; max-width: 34rem; }
-/* La liste passe devant la barre d'analyse : le texte et les boutons restent lisibles. */
-.changements { position: relative; z-index: 2; margin-top: 2.5rem; }
+/* L'analyse passe devant la barre : le texte et les boutons restent lisibles. */
+.diwall > .analyse { z-index: 2; }
+.changements { margin-top: 2.5rem; }
 .changement { display: grid; gap: 1.25rem; padding: 1.75rem 0; border-top: 1px solid color-mix(in srgb, var(--p) 35%, var(--fond)); }
+.changement[data-barre] { border-top-color: transparent; }
 .changement-etat { color: var(--p-texte); font-weight: 650; }
 .js .changement:not([data-vu]) .changement-etat { visibility: hidden; }
 .changement h4 { margin-top: 0.1rem; font-size: 1.75rem; font-stretch: 114%; font-weight: 740; letter-spacing: -0.02em; line-height: 1.1; }

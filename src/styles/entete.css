@@ -78,3 +78,12 @@
   background: radial-gradient(closest-side, rgb(255 238 196 / 0.17), rgb(255 238 196 / 0.09) 40%, rgb(255 238 196 / 0.03) 72%, transparent);
   pointer-events: none;
 }
+/* La lumière tombe sur le papier : textes et images passent devant. */
+.produit > :not(.trait), .entreprise-tete, .outil-texte, .competences > :not(.trait), .arrivee > :not(.trait), .pied { position: relative; z-index: 1; }
+/* À la souris, la lumière multiplie : les courbes de niveau ressortent comme sous une vraie frontale. */
+@media (hover: hover) {
+  .halo[data-allume] {
+    background: radial-gradient(closest-side, #b3a684, #9f9476 18%, #77705b 42%, #3f3c31 68%, #15140f 88%, #000);
+    mix-blend-mode: color-dodge;
+  }
+}

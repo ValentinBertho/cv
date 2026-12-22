@@ -70,11 +70,13 @@ compteur.hidden = false;
 const defiler = () => {
   visite.defiler();
   ligne.viser();
-  entete.toggleAttribute('data-posee', window.scrollY > window.innerHeight * 0.55);
   compteur.textContent = ecrireDistance(visite.metres);
   reveiller();
 };
 window.addEventListener('scroll', defiler, { passive: true });
+
+// Le menu prend un fond, et le nom, dès que le grand nom est passé dessous.
+new IntersectionObserver(([e]) => entete.toggleAttribute('data-posee', !e!.isIntersecting), { rootMargin: '-56px 0px 0px' }).observe($('#nom'));
 
 let avant = performance.now();
 setInterval(() => {

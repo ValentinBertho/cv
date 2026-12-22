@@ -39,7 +39,7 @@ import shapely
 from pyproj import Transformer
 from rasterio.transform import from_origin
 from rasterio.warp import Resampling, reproject
-from scipy.ndimage import gaussian_filter
+from scipy.ndimage import gaussian_filter, gaussian_filter1d
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components, dijkstra
 from scipy.spatial import cKDTree
@@ -445,6 +445,37 @@ def traces(eau: pa.Table) -> dict:
     return sortie
 
 
+def profil(trace: dict) -> dict:
+    """Altitude tous les 500 m, de Ploemeur à la dernière étape, le long du tracé dessiné."""
+    x, y, km, total = [], [], [], 0.0
+    for nom in ["ploemeurVannes", "vannesChapelle", "chapelleNantes", "nantesChapelle"]:
+        p = np.array(trace["points"][nom]).reshape(-1, 2).cumsum(0) * 10.0
+        d = np.r_[0, np.hypot(*np.diff(p, axis=0).T).cumsum()]
+        longueur = trace["km"][nom]
+        n = int(longueur * 10) + 1  # un point tous les 100 m
+        s = np.linspace(0, d[-1], n)
+        x.append(np.interp(s, d, p[:, 0]))
+        y.append(np.interp(s, d, p[:, 1]))
+        km.append(total + np.linspace(0, longueur, n))
+        total += longueur
+    x, y, km = map(np.concatenate, (x, y, km))
+    lon, lat = VERS_METRES.transform(x, y, direction="INVERSE")
+    z = np.zeros(len(x))
+    for f in relief(90, range(46, 50), range(1, 7)):
+        with rasterio.open(f) as src:
+            b = src.bounds
+            ici = (lon >= b.left) & (lon < b.right) & (lat >= b.bottom) & (lat < b.top)
+            if ici.any():
+                z[ici] = [v[0] for v in src.sample(zip(lon[ici], lat[ici]))]
+    # Le modèle compte les toits et les arbres : on lisse, peu pour lire le point haut, plus pour dessiner.
+    z = np.clip(z, 0, None)
+    haut = round(float(gaussian_filter1d(z, 4).max()))
+    pas = 0.5
+    alt = np.interp(np.arange(0, total + pas / 2, pas), km, gaussian_filter1d(z, 8)).round(1)
+    print(f"  profil : {len(alt)} points, point haut {haut} m vers le km {alt.argmax() * pas}")
+    return {"pas": pas, "haut": haut, "altitudes": alt.tolist()}
+
+
 def reperes() -> dict:
     t = overture("divisions", "division", (-5.2, 46.9, -1.0, 49.8),
                  ["names", "subtype", "class", "geometry", "population"],
@@ -487,6 +518,7 @@ def main():
     t = traces(eau)
     t["lieux"] = {k: [round(v / 10) for v in point(*c)] for k, c in LIEUX.items()}
     t["reperes"] = reperes()
+    t["profil"] = profil(t)
     print("Fichiers")
     ecrire("trace.json", t)
     ecrire("region.json", carte_region(eau))

@@ -2,6 +2,7 @@
  * Diwall : le trait descend le long d'un bord et balaie la liste d'un bord à l'autre,
  * comme une analyse. En bas de la liste il se pose, puis repart de l'autre côté.
  */
+import { adoucir, borner, melanger } from '../boucle.ts';
 import { arrondir, Polyligne, type Point } from './polyligne.ts';
 import { Segment, type Lieux, type Plan } from './segment.ts';
 
@@ -14,6 +15,7 @@ export class Balayage extends Segment {
   private descente: Point[] = [];
   private vue = 800;
   private barre = -1;
+  private sortieBarre = -1;
   private tranche = -1;
 
   constructor(hote: HTMLElement) {
@@ -42,10 +44,26 @@ export class Balayage extends Segment {
     return arrondir(points, RAYON);
   }
 
-  override avancer(y: number): void {
+  /**
+   * Hauteur de la barre pour un stylo à la hauteur `y`. Elle attend sur le filet entre deux
+   * éléments et traverse le texte d'un geste : elle ne s'arrête pas dessus.
+   */
+  private palier(y: number): number {
+    const filets = [...this.lignes.map((l) => l.y), this.liste.bas];
+    const i = filets.findLastIndex((f) => f <= y);
+    if (i < 0 || i === filets.length - 1) return y;
+    const [a, b] = [filets[i]!, filets[i + 1]!];
+    return melanger(a, b, adoucir(borner(((y - a) / (b - a) - 0.3) / 0.42)));
+  }
+
+  override avancer(stylo: number): void {
     const { haut, bas } = this.liste;
-    for (const { e, y: ligne } of this.lignes) e.toggleAttribute('data-vu', y > ligne + 40);
-    if (y >= bas) {
+    const y = this.palier(stylo);
+    for (const { e, y: ligne } of this.lignes) {
+      e.toggleAttribute('data-vu', y > ligne + 40);
+      e.toggleAttribute('data-barre', Math.abs(y - ligne) < 4);
+    }
+    if (stylo >= bas) {
       // La barre est posée : la suite est un trait ordinaire.
       if (this.barre !== bas) {
         this.barre = bas;
@@ -53,19 +71,21 @@ export class Balayage extends Segment {
         const n = points.length - 1;
         this.poser({ points, ancres: [[0, -2], [n - 1, bas - 1], [n, this.hauteur]] });
       }
-      super.avancer(y);
+      super.avancer(stylo);
       return;
     }
-    if (y < haut) {
+    if (stylo < haut) {
       if (this.barre !== haut) {
         this.barre = haut;
         this.poser({ points: this.descente, ancres: [[0, 0], [1, haut]] });
       }
-      super.avancer(y);
+      super.avancer(stylo);
       return;
     }
-    if (y === this.barre) return;
+    const sortie = Math.min(1, (stylo - haut) / (0.16 * this.vue));
+    if (y === this.barre && sortie === this.sortieBarre) return;
     this.barre = y;
+    this.sortieBarre = sortie;
     const points = this.chemin(y, false);
     this.poly = new Polyligne(points);
     // Tout ce qui est déjà descendu est posé par tranches ; la barre vit sur sa couche.
@@ -77,7 +97,6 @@ export class Balayage extends Segment {
       const [a, b] = this.bords;
       this.cadrer([Math.min(a, b), tranche - 8, Math.max(a, b), tranche + pas + RAYON + 4]);
     }
-    const sortie = Math.min(1, (y - haut) / (0.16 * this.vue));
     const montee = this.poly.longueur - Math.abs(this.bords[1] - this.bords[0]);
     this.animer(montee + (this.poly.longueur - montee) * sortie, tranche + 3);
   }
