@@ -9,6 +9,8 @@ import { Polyligne, type Ancre, type Point } from './polyligne.ts';
 const SVG = 'http://www.w3.org/2000/svg';
 const MORCEAU = 420;
 const BORD = 14;
+/** Le trait déborde un peu de chaque section : les morceaux se rejoignent sans jour. */
+export const RACCORD = 3;
 
 export interface Plan {
   points: Point[];
@@ -55,7 +57,7 @@ class Double {
     this.ligne = creer('path', this.svg, 'ligne');
   }
 
-  tracer(gaine: string, ligne = gaine): void {
+  tracer(gaine: string, ligne: string): void {
     this.gaine.setAttribute('d', gaine);
     this.ligne.setAttribute('d', ligne);
   }
@@ -125,9 +127,19 @@ export class Segment {
     this.animer(l >= total ? 0 : l, debut);
   }
 
+  /** Avance d'elle-même, sans défilement. Renvoie `true` tant que ça bouge. */
+  vivre(_delta: number): boolean {
+    return false;
+  }
+
+  /** La gaine a la couleur du fond de sa section : elle ne déborde pas chez la voisine. */
+  private gaine(de: number, a: number): string {
+    return this.poly.tracer(Math.max(RACCORD, de), Math.min(a, this.poly.longueur - RACCORD));
+  }
+
   /** Pose définitivement le trait jusqu'à la longueur `l`. */
   protected fixer(l: number): void {
-    this.fixe.tracer(this.poly.tracer(0, l));
+    this.fixe.tracer(this.gaine(0, l), this.poly.tracer(0, l));
   }
 
   /** Place la petite couche mobile autour du morceau en cours. */
@@ -135,7 +147,7 @@ export class Segment {
     const [x, y] = [Math.floor(x0 - BORD), Math.floor(y0 - BORD)];
     const [w, h] = [Math.ceil(x1 - x + BORD), Math.ceil(y1 - y + BORD)];
     const { svg } = this.vif;
-    Object.assign(svg.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
+    Object.assign(svg.style, { transform: `translate(${x}px, ${y}px)`, width: `${w}px`, height: `${h}px` });
     svg.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
   }
 
@@ -143,7 +155,7 @@ export class Segment {
   protected animer(l: number, debut: number): void {
     this.vif.svg.style.display = l > 0 ? '' : 'none';
     if (l <= 0) return;
-    this.vif.tracer(this.poly.tracer(debut, l), this.poly.tracer(debut - 6, l));
+    this.vif.tracer(this.gaine(debut, l), this.poly.tracer(debut - 6, l));
     const [x, y] = this.poly.pointe(l);
     this.point.setAttribute('cx', x.toFixed(1));
     this.point.setAttribute('cy', y.toFixed(1));

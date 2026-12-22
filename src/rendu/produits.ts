@@ -85,7 +85,7 @@ function atelier({ atelier: p }: Contenu): string {
     ...p.textes, consigne: p.consigne, client: p.client, ht: [x.ht, totaux([...p.dejaPrevu, ...p.devis]).ht],
   })}">
     <div class="dossier">
-      <p class="consigne" data-consigne>${t(p.consigne)}</p>
+      <p class="consigne" data-consigne aria-live="polite">${t(p.consigne)}</p>
       <ol class="etats" aria-label="Avancement du dossier">
         <li data-pour="devis" aria-current="step"><b>${t(mots.documents.devis)}</b> <span>${t(mots.etats.aSigner)}</span></li>
         <li data-pour="ordre"><b>${t(mots.documents.ordre)}</b> <span>${t(mots.etats.aVenir)}</span></li>

@@ -2,9 +2,8 @@
 import { bandes, calerBande, calerFeuille, feuille, lieux, placer, profil, troncons } from '../../carte/geometrie.ts';
 import { borner, melanger } from '../boucle.ts';
 import { arrondir, lisser, traversee, trembler, type Ancre, type Point } from './polyligne.ts';
-import type { Dessinateur, Plan } from './segment.ts';
+import { RACCORD, type Dessinateur, type Plan } from './segment.ts';
 
-const RACCORD = 3;
 const gps = (points: Point[], graine = 1): Point[] => trembler(lisser(points), 1.3, graine);
 
 /** Assemble des bouts de trait et retient où passe le stylo à chaque jonction. */
@@ -124,8 +123,9 @@ export const projets: Dessinateur = (l) => {
   const droite = fin[0];
   const titre = l.cadre('h2');
   const texte = l.cadre('p');
-  const y = l.etroit ? (texte.bottom + H) / 2 : titre.bottom + (texte.top > titre.bottom ? (texte.top - titre.bottom) / 2 : 40);
-  const coude = l.etroit ? 34 : 130;
+  const empile = texte.top > titre.bottom;
+  const y = empile ? (texte.bottom + H) / 2 : titre.bottom + 40;
+  const coude = empile ? 34 : 130;
   return new Assemblage()
     .puis(crete, crete[0]![1] + 0.3 * r.width)
     .puis(gps([fin, [droite, 60], [droite, y - 1.6 * coude], [droite - 0.45 * coude, y - 0.3 * coude], [droite - 1.7 * coude, y + 3], [W * 0.5, y], [rail + coude, y + 4], [rail + 0.1 * coude, y + 0.55 * coude], [rail, y + 1.1 * coude], [rail, Math.max(y + 1.2 * coude, H - 20)], [rail, H + RACCORD]], 4).slice(1), H)

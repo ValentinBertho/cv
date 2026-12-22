@@ -19,7 +19,7 @@ export function rendreEntreprise({ entreprise: e }: Contenu): string {
         <i class="noeud" style="--k:${SYSTEMES.indexOf(o.de)}" aria-hidden="true"></i><i class="noeud" style="--k:${SYSTEMES.indexOf(o.vers)}" aria-hidden="true"></i>
         <div class="outil-texte">
           <h3>${t(o.nom)}</h3>
-          <p class="outil-trajet">${t(e.systemes[o.de])} <span aria-label="vers">→</span> ${t(e.systemes[o.vers])}</p>
+          <p class="outil-trajet">${t(e.systemes[o.de])} <span aria-hidden="true">→</span><span class="dit">vers</span> ${t(e.systemes[o.vers])}</p>
           <p class="outil-probleme">${t(o.probleme)}</p>
           <p>${t(o.fait)}</p>
           <p class="pile">${nomsTechnos(o.pile, o.autres).map((x) => `<span>${t(x)}</span>`).join(' ')}</p>

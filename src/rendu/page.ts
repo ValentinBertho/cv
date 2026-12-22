@@ -49,7 +49,7 @@ const entete = ({ identite: i }: Contenu): string => html`<a class="evitement" h
     <a href="#contact">Contact</a>
     <a href="CV.pdf"><abbr title="Curriculum vitæ">CV</abbr> <span>en </span>PDF</a>
   </nav>
-  <button type="button" class="lampe" data-lampe aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4.5v6H3zM7.500 9.500 12 7v10l-4.500-2.500M15 12h6M14.500 8.500l5-3M14.500 15.500l5 3"/></svg><span>Nuit</span></button>
+  <button type="button" class="lampe" data-lampe aria-label="Mode nuit" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4.5v6H3zM7.500 9.500 12 7v10l-4.500-2.500M15 12h6M14.500 8.500l5-3M14.500 15.500l5 3"/></svg><span>Nuit</span></button>
 </header>`;
 
 const pied = ({ pied: p, identite: i }: Contenu): string => html`<footer class="pied">

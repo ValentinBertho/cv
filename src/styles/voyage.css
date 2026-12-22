@@ -123,9 +123,15 @@
   background: var(--papier);
   vertical-align: 0.08em;
 }
+/* Le trait passe sur la ville : son nom s'écrit à côté. */
+.ville.a-droite { transform: translate(0.9rem, -50%); }
+.ville.a-gauche { transform: translate(calc(-100% + 2px), -50%); }
+.ville.a-gauche::before { float: right; margin: 0.3em 0 0 5px; }
+.ville.a-dessous { transform: translate(0.75rem, 45%); }
+.ville.a-droite::before, .ville.a-dessous::before { display: none; }
 .mer {
   --l: transparent;
-  color: light-dark(#56717c, #7d9da8);
+  color: light-dark(#445c66, #7d9da8);
   font-stretch: 125%;
   letter-spacing: 0.12em;
   transform: translate(-50%, -50%);
@@ -268,6 +274,8 @@
     visibility: hidden;
     will-change: transform, opacity;
   }
+  .js .noms-region .traversee { transform: translate(-2px, -190%); }
+  .js .noms-region .traversee::before { display: none; }
   .js .noms-vallee { display: block; visibility: hidden; }
   .js .noms-vallee > * { left: 0; top: 0; }
 

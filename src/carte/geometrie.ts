@@ -178,13 +178,15 @@ export interface Bande {
   /** Longueur de la barre d'échelle, en kilomètres. */
   barre: number;
   reperes: string[];
+  /** Repères traversés par le trait : le côté où écrire leur nom. */
+  cotes?: Record<string, 'gauche' | 'droite'>;
 }
 
 export const bandes: Bande[] = [
   {
     id: 'ploemeur-vannes', de: 'ploemeur', vers: 'vannes', troncon: 'ploemeurVannes', fond: 'region',
     largeur: 390, hauteur: 420, a: [150, 64], b: [226, 356], barre: 10,
-    reperes: ['Lorient', 'Auray'],
+    reperes: ['Lorient', 'Auray'], cotes: { Lorient: 'droite', Auray: 'gauche' },
   },
   {
     id: 'vannes-chapelle', de: 'vannes', vers: 'chapelle', troncon: 'vannesChapelle', fond: 'region',

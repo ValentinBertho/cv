@@ -6,6 +6,14 @@
   font-display: swap;
 }
 
+/* En attendant Archivo : Arial mis aux mêmes largeurs, pour que rien ne bouge à son arrivée. */
+@font-face { font-family: Repli; src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto'); font-stretch: 78%; font-weight: 400; size-adjust: 79%; }
+@font-face { font-family: Repli; src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto'); font-stretch: 88%; font-weight: 400; size-adjust: 88%; }
+@font-face { font-family: Repli; src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto'); font-stretch: 100%; font-weight: 400; size-adjust: 98%; }
+@font-face { font-family: Repli; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Roboto Bold'); font-stretch: 100%; font-weight: 700; size-adjust: 97%; }
+@font-face { font-family: Repli; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Roboto Bold'); font-stretch: 112%; font-weight: 700; size-adjust: 110%; }
+@font-face { font-family: Repli; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Roboto Bold'); font-stretch: 125%; font-weight: 700; size-adjust: 126%; }
+
 :root {
   color-scheme: light dark;
 
@@ -52,7 +60,7 @@ body {
   margin: 0;
   background: var(--papier);
   color: var(--encre);
-  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
+  font-family: Archivo, Repli, 'Helvetica Neue', Arial, sans-serif;
   font-size: 1.0625rem;
   line-height: 1.5;
 }
@@ -66,6 +74,9 @@ img, svg { display: block; }
 img { max-width: 100%; height: auto; }
 button, input { font: inherit; font-stretch: inherit; color: inherit; }
 button { cursor: pointer; }
+::placeholder { color: var(--encre-2); opacity: 1; }
+/* Lu par un lecteur d'écran, invisible à l'écran. */
+.dit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 p { text-wrap: pretty; }
 
 h1, h2, h3 { text-wrap: balance; }

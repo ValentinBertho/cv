@@ -35,6 +35,8 @@ function surFeuille([x, y]: Point): string {
   return `--x:${(gauche * 100).toFixed(2)};--y:${(haut * 100).toFixed(2)}`;
 }
 
+/** Le trait touche la côte à Saint-Brieuc et passe à Lorient : leurs noms s'écrivent à côté. */
+const TRAVERSEES: Record<string, string> = { 'Saint-Brieuc': ' a-dessous', Lorient: ' traversee' };
 const VILLES_FEUILLE = [
   'Brest', 'Quimper', 'Lorient', 'Saint-Brieuc', 'Rennes', 'Saint-Malo', 'Redon', 'Saint-Nazaire', 'Pontivy',
 ];
@@ -43,7 +45,7 @@ const VILLES_FEUILLE = [
 export const grandeFeuille = (): string => html`<div class="feuille" aria-hidden="true" data-feuille>
   <svg class="fond fond-region" viewBox="${feuille.cadre.join(' ')}"><use href="#fond-region"/><path class="trace-fixe" d="${chemin(troncons.approche.map(([x, y]): Point => [x / 5, -y / 5]), 0)}"/></svg>
   <div class="noms noms-region">
-    ${VILLES_FEUILLE.map((v) => `<span class="ville" style="${surFeuille(reperes.region[v]!)}">${t(v)}</span>`)}
+    ${VILLES_FEUILLE.map((v) => `<span class="ville${TRAVERSEES[v] ?? ''}" style="${surFeuille(reperes.region[v]!)}">${t(v)}</span>`)}
     ${['Manche', 'Océan Atlantique'].map((m) => `<span class="mer" style="${surFeuille(eaux[m]!)}">${t(m)}</span>`)}
   </div>
   <div class="papier"></div>
@@ -83,7 +85,7 @@ export function bande(b: Bande): string {
     <path class="trace-fixe" d="${chemin(troncons[b.troncon].map((p) => placer(s, p)))}"/>
   </svg>
   <div class="reperes" aria-hidden="true">
-    ${villes.map(([nom, p]) => `<span class="ville" style="${surBande(b, p)}">${t(nom)}</span>`)}
+    ${villes.map(([nom, p]) => `<span class="ville${b.cotes?.[nom] ? ` a-${b.cotes[nom]}` : ''}" style="${surBande(b, p)}">${t(nom)}</span>`)}
     ${jalon(b.de)}${jalon(b.vers)}
     <span class="boussole" style="--nord:${nord(s).toFixed(1)}deg"><i></i><b>N</b></span>
     <span class="barre" style="width:${barre.toFixed(2)}%">${t(`${b.barre} km`)}</span>

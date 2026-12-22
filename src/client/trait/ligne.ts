@@ -94,7 +94,7 @@ export class Ligne {
   /** Une image. Renvoie `true` tant que le trait avance. */
   avancer(delta: number): boolean {
     const { mode, scene } = this;
-    if (mode.immobile) return false;
+    if (mode.immobile || !this.pret) return false;
     let encore = mode.scene && scene.avancer(window.scrollY, delta);
     if (this.stylo !== this.cible) {
       this.age += delta;
@@ -104,6 +104,7 @@ export class Ligne {
       this.dessiner();
       encore ||= this.stylo !== this.cible;
     }
+    for (const s of this.segments) if (s.vivre(delta)) encore = true;
     return encore;
   }
 

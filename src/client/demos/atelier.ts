@@ -209,7 +209,12 @@ export class DemoAtelier {
       else li.removeAttribute('aria-current');
       li.toggleAttribute('data-fait', mots[etat][pour] !== m.etats.aVenir && pour !== etat);
     }
-    for (const e of hote.querySelectorAll<HTMLElement>('.clavier, [data-effacer]')) e.hidden = etat !== 'devis';
+    const actif = document.activeElement;
+    for (const e of hote.querySelectorAll<HTMLElement>('.clavier, [data-effacer]')) {
+      e.hidden = etat !== 'devis';
+      // Le champ disparaît une fois le devis signé : au clavier, on reprend sur l'étape suivante.
+      if (e.hidden && e.contains(actif)) this.un('[data-action]').focus({ preventScroll: true });
+    }
     this.redessiner(true);
   }
 
