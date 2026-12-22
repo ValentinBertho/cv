@@ -77,7 +77,7 @@ button { cursor: pointer; }
 ::placeholder { color: var(--encre-2); opacity: 1; }
 /* Lu par un lecteur d'écran, invisible à l'écran. */
 .dit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-p { text-wrap: pretty; }
+p, li, dd, figcaption { text-wrap: pretty; }
 
 h1, h2, h3 { text-wrap: balance; }
 h2 {
@@ -121,6 +121,7 @@ a:hover { text-decoration-thickness: 3px; }
 }
 
 .pile { color: var(--encre-2); font-size: 0.9375rem; font-stretch: 80%; line-height: 1.45; }
+.pile span { white-space: nowrap; }
 .pile span:not(:last-child)::after { content: ','; }
 
 /* Le trait. Sa gaine a la couleur du fond : il se détache comme une route sur une carte. */

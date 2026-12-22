@@ -20,7 +20,8 @@ export function typographier(texte: string): string {
     .replace(/ ([;?!])/g, `${FINE}$1`)
     .replace(/(\d) (\d{3})(?!\d)/g, `$1${FINE}$2`)
     .replace(/(\d) (?=(?:km|m|s|min|h|Mo|Ko|%|€|ans)(?![\p{L}]))/gu, `$1${NBSP}`)
-    .replace(/(^|\s)(À|à|a|y|et|ou|où) (?=\S)/gu, `$1$2${NBSP}`);
+    .replace(/(^|\s)(À|à|a|y|et|ou|où) (?=\S)/gu, `$1$2${NBSP}`)
+    .replace(/(^|\s)(de|en|sur) (?=\d)/gu, `$1$2${NBSP}`);
 }
 
 /** Texte prêt pour le HTML : typographié puis échappé. */
