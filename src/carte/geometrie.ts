@@ -163,7 +163,7 @@ export const bandes: Bande[] = [
   },
   {
     id: 'vannes-chapelle', de: 'vannes', vers: 'chapelle', troncon: 'vannesChapelle', fond: 'region',
-    largeur: 390, hauteur: 520, a: [226, 60], b: [196, 460], barre: 20,
+    largeur: 390, hauteur: 520, a: [186, 60], b: [150, 460], barre: 20,
     reperes: ['Redon', 'Saint-Nazaire'],
   },
   {
@@ -173,7 +173,7 @@ export const bandes: Bande[] = [
   },
   {
     id: 'nantes-chapelle', de: 'nantes', vers: 'chapelle', troncon: 'nantesChapelle', fond: 'vallee',
-    largeur: 390, hauteur: 470, a: [204, 64], b: [204, 406], barre: 2,
+    largeur: 390, hauteur: 470, a: [160, 64], b: [160, 406], barre: 2,
     reperes: ['Orvault', 'Carquefou'],
   },
 ];

@@ -46,11 +46,11 @@ export const voyage: Dessinateur = (l) => {
   const s = calerFeuille(W, fond.top + feuille.ploemeurY * W);
   const route = troncons.approche.map((p) => placer(s, p));
   const cote = route[0]!;
-  const bord = l.etroit ? W - rail / 2 : Math.min(W - rail, droite + 0.06 * W);
+  const bord = l.etroit ? W - rail : Math.min(W - rail, droite + 0.06 * W);
   a.puis(
     gps([
       [-14, base], [droite * 0.55, base - 1], [Math.min(droite, bord - 30), base],
-      [bord - 8, base + 26], [bord, base + 70], [bord, Math.max(base + 90, cote[1] - 0.24 * W)],
+      [bord - 6, base + 26], [bord, base + 70], [bord, Math.max(base + 90, cote[1] - 0.24 * W)],
       [cote[0] + 0.2 * W, cote[1] - 0.1 * W], cote,
     ]),
     cote[1],
@@ -62,7 +62,7 @@ export const voyage: Dessinateur = (l) => {
   let x = l.etroit ? rail : px;
   if (l.etroit) {
     const premier = l.cadre(etapes[0]!.querySelector('.numero')!);
-    a.puis(gps([[px, py], [px - 0.1 * W, py + 60], [rail, py + 190], [rail, premier.top - 10]], 2).slice(1), premier.top);
+    a.puis(gps([[px, py], [px - 0.13 * W, py + 26], [rail + 24, py + 62], [rail, py + 116], [rail, premier.top - 10]], 2).slice(1), premier.top);
   }
   bandes.forEach((b, i) => {
     const r = l.cadre(`[data-bande="${b.id}"] svg`);

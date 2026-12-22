@@ -227,7 +227,7 @@ export const contenu: Contenu = {
       { texte: 'Lire le code', url: 'https://github.com/ValentinBertho/coach-app' },
     ],
     capture: {
-      fichier: 'dari-lab.webp',
+      fichier: 'dari-lab',
       alt: 'Calendrier d’entraînement d’un athlète dans DARI Lab, avec les séances de la semaine.',
       largeur: 1440,
       hauteur: 900,
@@ -297,7 +297,7 @@ export const contenu: Contenu = {
     autres: ['Java 21', 'Spring Boot 3.2', 'Angular 21', 'Factur-X (PDF/A-3)', 'Export FEC', 'Playwright'],
     liens: [{ texte: 'Ouvrir monpetitatelier.app', url: 'https://www.monpetitatelier.app' }],
     capture: {
-      fichier: 'mon-petit-atelier.webp',
+      fichier: 'mon-petit-atelier',
       alt: 'Tableau de bord d’un atelier vélo dans Mon Petit Atelier : ce qu’il y a à traiter aujourd’hui.',
       largeur: 1440,
       hauteur: 900,
@@ -372,7 +372,7 @@ export const contenu: Contenu = {
       lire: 'Lire celui de Diwall',
       pareil: 'Comme vous',
       autre: 'Pas comme vous',
-      bilan: 'D’accord avec Diwall sur {n} éléments sur {total}.',
+      bilan: 'D’accord avec Diwall : {n} sur {total}.',
       parfait: 'D’accord avec Diwall sur les trois.',
     },
     points: [
@@ -393,7 +393,7 @@ export const contenu: Contenu = {
       { texte: 'Lire le code', url: 'https://github.com/ValentinBertho/Diwall' },
     ],
     capture: {
-      fichier: 'diwall.webp',
+      fichier: 'diwall',
       alt: 'Vue d’ensemble de Diwall après une analyse, avec les éléments à vérifier.',
       largeur: 1440,
       hauteur: 900,

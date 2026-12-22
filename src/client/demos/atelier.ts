@@ -1,6 +1,6 @@
 /** Mon Petit Atelier : le trait est la ligne où l'on signe, puis la signature elle-même. */
 import { numeros, totaux, type Totaux } from '../../moteur/devis.ts';
-import { alleger, ecrireNom, estSignature, type Cursive, type Trait } from '../../moteur/signature.ts';
+import { alleger, ecrireNom, estSignature, separer, type Cursive, type Trait } from '../../moteur/signature.ts';
 import { arrondir, lisser, type Ancre, type Point } from '../trait/polyligne.ts';
 import type { Dessinateur } from '../trait/segment.ts';
 
@@ -230,9 +230,9 @@ export class DemoAtelier {
     const sortie = versGauche ? rail : W - rail / (l.etroit ? 2 : 1);
 
     let ligne: Point[] = [[pad.left, y], [pad.right, y]];
-    const traits = this.traits.filter((t) => t.length > 1);
+    const { lies: traits, marques } = separer(this.traits);
+    const vers = ([px, py]: [number, number]): Point => [pad.left + px * pad.width, pad.top + py * pad.height];
     if (traits.length) {
-      const vers = ([px, py]: [number, number]): Point => [pad.left + px * pad.width, pad.top + py * pad.height];
       ligne = [[pad.left, y]];
       const premier = vers(traits[0]![0]!);
       const dernier = vers(traits[traits.length - 1]!.at(-1)!);
@@ -251,7 +251,7 @@ export class DemoAtelier {
     const points = [...avant, ...ligne.slice(1, -1), ...apres];
     const [i, j] = [avant.length - 1, points.length - apres.length];
     const ancres: Ancre[] = [[0, 0], [i, y - 0.05 * l.vue], [j, y + 0.12 * l.vue], [points.length - 1, H]];
-    return { points, ancres };
+    return { points, ancres, marques: { traits: marques.map((m) => lisser(m.map(vers), 4)), apres: j } };
   };
 }
 

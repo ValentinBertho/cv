@@ -16,7 +16,7 @@
   container-type: inline-size;
 }
 .voie { position: relative; z-index: 1; pointer-events: none; }
-.voyage-texte { position: relative; z-index: 2; }
+.voyage-texte { position: relative; }
 
 /* Fonds de carte */
 .definitions { position: absolute; }
@@ -27,7 +27,7 @@
   width: 100%;
   height: 141.01cqw;
 }
-.fond-vallee, .noms-vallee, .papier, .jalons, [data-trait='voyage'] { display: none; }
+.fond-vallee, .noms-vallee, .papier, .voie .jalons, .voie .barre, [data-trait='voyage'] { display: none; }
 
 .terre { fill: var(--papier); stroke: var(--rive); stroke-width: 1px; }
 .plan-eau { fill: var(--mer); stroke: var(--rive); stroke-width: 1px; }
@@ -36,16 +36,80 @@
 .courbe.maitresse { stroke: var(--courbe-forte); }
 .terre, .plan-eau, .riviere, .courbe { vector-effect: non-scaling-stroke; }
 
-.noms { position: absolute; inset: 0; }
-.ville, .mer {
-  position: absolute;
-  left: calc(var(--x) * 1cqw);
-  top: calc(var(--y-ploemeur) + var(--y) * 1cqw);
+/* Étiquettes : un liseré couleur papier les détache du fond et du trait. */
+.ville, .mer, .jalon b, .barre {
+  --l: var(--papier);
   color: var(--encre-2);
   font-size: 0.8125rem;
   font-stretch: 80%;
   line-height: 1;
+  text-shadow: 0 0 2px var(--l), 1px 1px 1px var(--l), -1px 1px 1px var(--l), 1px -1px 1px var(--l), -1px -1px 1px var(--l), 2px 0 1px var(--l), -2px 0 1px var(--l);
   white-space: nowrap;
+}
+.jalon, .bande .ville { position: absolute; }
+.jalon i {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--encre);
+  border-radius: 50%;
+  background: var(--papier);
+}
+.jalon b {
+  position: absolute;
+  top: -0.6em;
+  left: 15px;
+  color: var(--encre);
+  font-size: 1rem;
+  font-stretch: 110%;
+  font-weight: 720;
+  line-height: 1.2;
+}
+.bande .jalon { z-index: 2; }
+.barre {
+  position: absolute;
+  right: 1.1rem;
+  bottom: 1.1rem;
+  height: 0.375rem;
+  border: 1.5px solid var(--encre);
+  border-top: 0;
+  color: var(--encre);
+  text-align: right;
+}
+.barre { display: flex; align-items: flex-end; justify-content: flex-end; padding-bottom: 0.45rem; }
+.boussole { position: absolute; top: 2.4rem; right: 2.2rem; }
+.boussole i {
+  position: absolute;
+  left: -0.75px;
+  top: -15px;
+  width: 1.5px;
+  height: 30px;
+  background: var(--encre);
+  transform: rotate(var(--nord));
+}
+.boussole i::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -4px;
+  border: solid transparent;
+  border-width: 0 4.75px 10px;
+  border-bottom-color: var(--encre);
+}
+.boussole b {
+  position: absolute;
+  font-size: 0.8125rem;
+  line-height: 1;
+  transform: translate(-50%, -50%) rotate(var(--nord)) translateY(-25px) rotate(calc(-1 * var(--nord)));
+}
+
+.noms { position: absolute; inset: 0; }
+.noms .ville, .noms .mer {
+  position: absolute;
+  left: calc(var(--x) * 1cqw);
+  top: calc(var(--y-ploemeur) + var(--y) * 1cqw);
 }
 .ville { transform: translate(-2px, -50%); }
 .ville::before {
@@ -60,7 +124,8 @@
   vertical-align: 0.08em;
 }
 .mer {
-  color: light-dark(#5d7883, #6f909b);
+  --l: transparent;
+  color: light-dark(#56717c, #7d9da8);
   font-stretch: 125%;
   letter-spacing: 0.12em;
   transform: translate(-50%, -50%);
@@ -129,7 +194,6 @@
 .passage p { margin-top: 0.3rem; }
 .passage .chez { margin-top: 0; font-weight: 500; }
 .passage .dates, .missions .dates { color: var(--encre-2); font-weight: 400; white-space: nowrap; }
-.passage .chez .dates { margin-left: 0.35rem; }
 .pour b { font-weight: 650; }
 .missions { display: grid; gap: 0.5rem; margin-top: 0.6rem; line-height: 1.4; }
 .missions b { font-weight: 650; }
@@ -141,21 +205,8 @@
 .bande svg { width: 100%; height: auto; }
 .bande-region svg { background: var(--mer); }
 .bande-vallee svg { background: var(--papier); }
-.bande text { fill: var(--encre-2); font-size: 12px; font-stretch: 80%; }
-.bande .jalon-bande text {
-  fill: var(--encre);
-  stroke: var(--papier);
-  stroke-width: 4px;
-  paint-order: stroke;
-  stroke-linejoin: round;
-  font-size: 15px;
-  font-stretch: 108%;
-  font-weight: 700;
-}
-.jalon-bande circle { fill: var(--papier); stroke: var(--encre); stroke-width: 2.5px; }
-.ville-bande circle { fill: var(--papier); stroke: var(--encre-2); stroke-width: 1.5px; }
-.boussole path, .barre path { fill: none; stroke: var(--encre); stroke-width: 1.5px; }
-.bande .boussole text, .bande .barre text { fill: var(--encre); font-weight: 600; }
+.bande { position: relative; }
+.reperes { position: absolute; inset: 0; overflow: hidden; }
 .trace-fixe { fill: none; stroke: var(--rouge); stroke-width: 5px; stroke-linejoin: round; stroke-linecap: round; }
 .js .trace-fixe { display: none; }
 
@@ -200,6 +251,7 @@
     height: 200svh;
   }
   .js .voie { overflow: hidden; }
+  .js .voyage-texte { z-index: 2; }
   .js .bande { display: none; }
 
   .js [data-trait='voyage'] { display: block; will-change: transform; }
@@ -219,35 +271,15 @@
   .js .noms-vallee { display: block; visibility: hidden; }
   .js .noms-vallee > * { left: 0; top: 0; }
 
-  .js .jalons { display: block; position: absolute; z-index: 2; inset: 0; }
-  .js .jalon { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 0.25s; }
-  .js .jalon[data-visible] { opacity: 1; }
-  .js .jalon i {
-    position: absolute;
-    left: -9px;
-    top: -9px;
-    width: 18px;
-    height: 18px;
-    border: 3px solid var(--encre);
-    border-radius: 50%;
-    background: var(--papier);
-  }
-  .js .jalon[data-ici] i { background: radial-gradient(circle closest-side, var(--rouge) 62%, var(--papier) 72%); }
-  .js .jalon b {
-    position: absolute;
-    left: 18px;
-    top: 0;
-    padding: 0.1rem 0.4rem 0.15rem;
-    background: var(--papier);
-    font-size: 1.125rem;
-    font-stretch: 112%;
-    font-weight: 720;
-    line-height: 1.2;
-    white-space: nowrap;
-    transform: translateY(-50%);
-  }
-  .js .jalon[data-cote='gauche'] b { left: auto; right: 18px; }
-  .js .jalon[data-cote='haut'] b { left: 0; top: -30px; transform: translate(-50%, -50%); }
+  .js .voie .jalons { display: block; position: absolute; z-index: 2; inset: 0; }
+  .js .voie .jalon { left: 0; top: 0; opacity: 0; transition: opacity 0.25s; }
+  .js .voie .jalon[data-visible] { opacity: 1; }
+  .js .voie .jalon[data-ici] i { background: radial-gradient(circle closest-side, var(--rouge) 60%, var(--papier) 72%); }
+  .js .voie .jalon b { font-size: 1.125rem; }
+  .js .voie .jalon[data-cote='bas'] b { top: 12px; left: -4px; }
+  .js .voie .jalon[data-cote='haut'] b { top: -38px; left: -6px; }
+  .js .voie .jalon[data-cote='gauche'] b { top: -40px; right: -14px; left: auto; }
+  .js .voie .barre { display: flex; right: auto; bottom: 1.5rem; left: 0; width: 1px; transform-origin: 0 0; }
 
   .js .parcours { padding: 0 0 0 var(--marge); }
   .js .parcours-tete { display: grid; align-content: end; width: 31vw; min-height: 64svh; padding-bottom: 6svh; }

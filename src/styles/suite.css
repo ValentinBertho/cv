@@ -45,7 +45,7 @@ html:not(.js) .outil { padding-left: 0; }
   .sequence { margin-top: 4.5rem; }
   .systemes {
     position: sticky;
-    z-index: 2;
+    z-index: 3;
     top: 3.5rem;
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -63,7 +63,8 @@ html:not(.js) .outil { padding-left: 0; }
 /* Compétences : l'index de la carte. */
 .competences { position: relative; padding: clamp(4rem, 9vw, 8rem) var(--marge) clamp(4rem, 8vw, 7rem); }
 .competences header p { margin-top: 1rem; font-size: 1.125rem; }
-.index { margin-top: 3rem; border-top: 2px solid var(--encre); }
+.index { margin-top: 3rem; }
+html:not(.js) .index { border-top: 2px solid var(--encre); }
 .index > div {
   display: grid;
   grid-template-columns: minmax(7rem, 11rem) 1fr;

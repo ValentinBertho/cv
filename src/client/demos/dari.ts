@@ -101,7 +101,9 @@ export class DemoDari {
     ecrire('[data-vdot]', s.vdot.toFixed(1).replace('.', ','));
     ecrire('[data-endurance]', formaterAllure(s.endurance));
     ecrire('[data-seuil]', formaterAllure(s.seuil));
-    for (const e of s.equivalences) ecrire(`[data-equivalence="${e.distance}"]`, formaterTemps(e.temps));
+    this.hote.querySelectorAll('[data-equivalence]').forEach((e, i) => {
+      e.textContent = formaterTemps(s.equivalences[i]!.temps);
+    });
     this.redessiner(true);
   }
 

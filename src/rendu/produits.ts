@@ -25,7 +25,7 @@ const suite = (p: Produit): string => html`<div class="produit-suite">
         .join(' ')}</p>
     </div>
     <figure class="capture">
-      <img src="captures/${p.capture.fichier}" alt="${t(p.capture.alt)}" width="${p.capture.largeur}" height="${p.capture.hauteur}" loading="lazy" decoding="async">
+      <img src="captures/${p.capture.fichier}.webp" srcset="captures/${p.capture.fichier}-780.webp 780w, captures/${p.capture.fichier}.webp ${p.capture.largeur}w" sizes="(min-width: 62.5rem) 50vw, 90vw" alt="${t(p.capture.alt)}" width="${p.capture.largeur}" height="${p.capture.hauteur}" loading="lazy" decoding="async">
       <figcaption>${t(p.capture.legende)}</figcaption>
     </figure>
   </div>`;
@@ -59,7 +59,7 @@ function dari({ dari: p }: Contenu): string {
     <div class="equivalences">
       <p>${t(p.equivalences)}</p>
       <dl>${s.equivalences.map(
-        (q) => `<div><dt>${t(q.distance)}</dt><dd data-equivalence="${t(q.distance)}">${formaterTemps(q.temps)}</dd></div>`,
+        (q) => `<div><dt>${t(q.distance)}</dt><dd data-equivalence>${formaterTemps(q.temps)}</dd></div>`,
       )}</dl>
     </div>
     <p class="preuve">${t(p.preuve)}</p>

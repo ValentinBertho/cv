@@ -63,7 +63,7 @@
 .produit-dit { display: grid; gap: 0.6rem; max-width: 34rem; margin-top: 1.75rem; }
 .produit-quoi { font-size: 1.375rem; font-stretch: 112%; font-weight: 700; line-height: 1.2; }
 
-.produit-suite { display: grid; gap: 2.5rem; margin-top: clamp(3rem, 7vw, 6rem); }
+.produit-suite { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; margin-top: clamp(3rem, 7vw, 6rem); }
 .points { display: grid; gap: 0.8rem; max-width: 34rem; }
 .points li { padding-left: 1.4rem; text-indent: -1.4rem; }
 .points li::before { content: '—'; display: inline-block; width: 1.4rem; text-indent: 0; color: var(--p-texte); }
@@ -82,7 +82,7 @@
 .fictif, .preuve { color: var(--encre-2); font-size: 0.9375rem; font-stretch: 90%; }
 
 @media (min-width: 62.5rem) {
-  .projets-tete { grid-template-columns: 1fr 27rem; align-items: end; }
+  .projets-tete { grid-template-columns: 1fr 27rem; align-items: end; row-gap: 6.5rem; }
   .projets-tete h2 { grid-column: 1 / -1; }
   .projets-tete p { grid-column: 2; }
   .produit-dit { grid-template-columns: 17rem 1fr; gap: 2rem; max-width: 56rem; margin-top: 2.25rem; align-items: baseline; }
@@ -91,9 +91,9 @@
 
 /* ---------------------------------------------------------------- DARI Lab */
 .chrono label { display: block; font-size: 1.375rem; font-weight: 650; line-height: 1.2; }
-.chrono-saisie { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.4rem; }
+.chrono-saisie { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; max-width: 34rem; margin-top: 0.4rem; }
 .chrono input[type='text'] {
-  width: 2.35em;
+  width: 1.9em;
   padding: 0;
   border: 0;
   border-bottom: 3px dotted var(--p-texte);
@@ -107,7 +107,7 @@
   line-height: 0.95;
   text-align: center;
 }
-.chrono input[data-long] { font-size: clamp(4rem, 19vw, 8.6rem); width: 3.05em; }
+.chrono input[data-long] { font-size: clamp(4rem, 19vw, 8.6rem); width: 2.6em; }
 .chrono button {
   flex: none;
   width: 3rem;
@@ -146,15 +146,15 @@
 .aide { min-height: 3em; margin-top: 0.3rem; color: var(--encre-2); }
 .aide[data-refus] { color: var(--encre); font-weight: 600; }
 
-.allures { display: flex; flex-wrap: wrap; gap: 1.25rem 2.5rem; margin-top: 1.5rem; }
-.allures dt { font-weight: 600; font-size: 1rem; }
-.allures dd { font-size: 1.25rem; }
+.allures { display: flex; align-items: end; justify-content: space-between; gap: 1rem; max-width: 34rem; margin-top: 1.5rem; }
+.allures dt { max-width: 7em; font-weight: 600; font-size: 1rem; line-height: 1.2; }
+.allures dd { font-size: 1rem; white-space: nowrap; }
 .allures dd b, .allures [data-vdot] { font-size: clamp(2.75rem, 11vw, 4.75rem); font-stretch: 66%; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
 .allures dd b { color: var(--p-texte); }
 
 .courbe { margin: 2.5rem 0 0; }
 .courbe figcaption { max-width: 34rem; }
-.courbe-aire { position: relative; height: 37rem; margin: 1.25rem calc(var(--marge) * -1) 0; }
+.courbe-aire { position: relative; height: 37rem; margin: 3.75rem calc(var(--marge) * -1) 2.5rem; }
 html:not(.js) .courbe-aire { display: none; }
 .courbe-aire svg { width: 100%; height: 100%; overflow: visible; }
 .courbe-aire .calme { fill: var(--p-voile); }
@@ -175,9 +175,11 @@ html:not(.js) .courbe-aire { display: none; }
   .allure { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(2rem, 6vw, 6rem); }
   .chrono input[type='text'] { font-size: clamp(7rem, 15vw, 12.5rem); }
   .chrono input[data-long] { font-size: clamp(5.4rem, 11.6vw, 9.6rem); }
-  .allures { align-self: end; justify-content: space-between; margin: 0 0 3.6rem; }
+  .allures { align-self: end; max-width: none; margin: 0 0 3.6rem; }
+  .allures dt { max-width: none; }
+  .allures dd { font-size: 1.25rem; }
   .courbe { grid-column: 1 / -1; }
-  .courbe-aire { height: clamp(20rem, 46svh, 27rem); }
+  .courbe-aire { height: clamp(20rem, 46svh, 27rem); margin-block: 1.25rem 0; }
   .preuve { align-self: end; margin: 0; }
 }
 
@@ -217,17 +219,19 @@ html:not(.js) .commandes { display: none; }
 
 @media (min-width: 62.5rem) {
   .signature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 5rem; align-items: start; }
-  .feuillet { grid-column: 2; grid-row: 1 / span 2; padding-inline: 2.5rem; }
+  .feuillet { grid-column: 2; padding-inline: 2.5rem; }
   .feuillet-tete { grid-template-columns: 1fr 1fr; }
   .feuillet-tete h4 { grid-column: 1 / -1; font-size: 2.75rem; }
   .pad { margin-inline: -2.5rem; height: 12rem; }
-  .commandes { grid-column: 1; align-self: end; padding-bottom: 1rem; }
+  .dossier { position: sticky; top: 6rem; margin-bottom: 20rem; }
+  .commandes { grid-column: 2; grid-template-columns: 1fr auto; align-items: end; }
 }
 
 /* ------------------------------------------------------------------ Diwall */
 .analyse-question { font-size: clamp(1.75rem, 1.1rem + 2.4vw, 3.25rem); font-stretch: 116%; font-weight: 720; letter-spacing: -0.02em; line-height: 1.05; }
 .analyse-tete p + p { margin-top: 0.8rem; max-width: 34rem; }
-.changements { position: relative; margin-top: 2.5rem; }
+/* La liste passe devant la barre d'analyse : le texte et les boutons restent lisibles. */
+.changements { position: relative; z-index: 2; margin-top: 2.5rem; }
 .changement { display: grid; gap: 1.25rem; padding: 1.75rem 0; border-top: 1px solid color-mix(in srgb, var(--p) 35%, var(--fond)); }
 .changement-etat { color: var(--p-texte); font-weight: 650; }
 .js .changement:not([data-vu]) .changement-etat { visibility: hidden; }
@@ -241,7 +245,7 @@ html:not(.js) .commandes { display: none; }
 .changement fieldset legend { float: left; width: 100%; }
 .changement label { position: relative; flex: 1 1 auto; }
 .changement input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.changement label span { display: grid; place-items: center; min-height: 2.875rem; padding: 0.4rem 0.9rem; border: 2px solid var(--p-texte); border-radius: 3px; color: var(--p-texte); font-weight: 600; text-align: center; }
+.changement label span { display: grid; place-items: center; min-height: 2.875rem; padding: 0.4rem 0.9rem; border: 2px solid var(--p-texte); border-radius: 3px; background: var(--fond); color: var(--p-texte); font-weight: 600; text-align: center; }
 .changement input:checked + span { background: var(--p-texte); color: var(--fond); }
 .changement input:focus-visible + span { outline: 3px solid var(--p-texte); outline-offset: 3px; }
 .reponse { margin-top: 1rem; }

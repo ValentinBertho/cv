@@ -15,10 +15,17 @@ export const COMMUNES: Record<Lieu, string> = {
   nantes: 'Nantes',
 };
 
+/** Étendue des données de la vallée, en unités de 10 m. */
+const cadreVallee = 'x="7440" y="7012" width="4000" height="2300"';
+
 /** Les deux fonds, définis une fois et réutilisés par toutes les cartes. */
 export const definitionsCarte = (): string => html`<svg class="definitions" width="0" height="0" aria-hidden="true"><defs>
 <g id="fond-region"><path class="terre" d="${region.terre}"/><path class="courbe" d="${region.courbes}"/><path class="courbe maitresse" d="${region.maitresses}"/><path class="riviere" d="${region.rivieres}"/></g>
 <g id="fond-vallee"><path class="courbe" d="${vallee.courbes}"/><path class="courbe maitresse" d="${vallee.maitresses}"/><path class="riviere" d="${vallee.rivieres}"/><path class="plan-eau" d="${vallee.eau}"/></g>
+<linearGradient id="bord-x"><stop offset="0" stop-color="#000"/><stop offset=".09" stop-color="#fff"/><stop offset=".91" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+<linearGradient id="bord-y" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset=".1" stop-color="#fff"/><stop offset=".94" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+<mask id="bord" maskUnits="userSpaceOnUse" ${cadreVallee}><rect ${cadreVallee} fill="url(#bord-y)"/></mask>
+<mask id="bords" maskUnits="userSpaceOnUse" ${cadreVallee}><rect ${cadreVallee} fill="url(#bord-x)" mask="url(#bord)"/></mask>
 </defs></svg>`;
 
 /** Position dans la feuille, en fraction de la largeur de l'écran, depuis Ploemeur. */
@@ -40,44 +47,47 @@ export const grandeFeuille = (): string => html`<div class="feuille" aria-hidden
     ${['Manche', 'Océan Atlantique'].map((m) => `<span class="mer" style="${surFeuille(eaux[m]!)}">${t(m)}</span>`)}
   </div>
   <div class="papier"></div>
-  <svg class="fond fond-vallee" data-vallee><g><use href="#fond-vallee"/></g></svg>
+  <svg class="fond fond-vallee" data-vallee><g mask="url(#bords)"><use href="#fond-vallee"/></g></svg>
   <div class="noms noms-vallee">
-    ${Object.keys(reperes.vallee).map((v) => `<span class="ville" data-repere="${t(v)}">${t(v)}</span>`)}
+    ${Object.keys(reperes.vallee).filter((v) => v !== 'Carquefou').map((v) => `<span class="ville" data-repere="${t(v)}">${t(v)}</span>`)}
     <span class="mer" data-repere="Erdre">Erdre</span><span class="mer" data-repere="Loire">Loire</span>
   </div>
 </div>
 <div class="voie" aria-hidden="true">
   <svg class="trait" data-trait="voyage"></svg>
+  <span class="barre" data-barre></span>
   <div class="jalons">
     ${(Object.keys(COMMUNES) as Lieu[]).map((l) => `<span class="jalon" data-jalon="${l}"><i></i><b>${t(COMMUNES[l])}</b></span>`)}
   </div>
 </div>`;
 
-const rond = (n: number): number => +n.toFixed(1);
+/** Position d'une étiquette dans une bande, en pourcentages. */
+const surBande = (b: Bande, [x, y]: Point): string =>
+  `left:${((x / b.largeur) * 100).toFixed(2)}%;top:${((y / b.hauteur) * 100).toFixed(2)}%`;
 
 /** Une bande de carte orientée dans le sens de la marche. */
 export function bande(b: Bande): string {
   const s = calerBande(b);
   const unite = b.fond === 'region' ? region.unite : vallee.unite;
-  const barre = b.barre * 100 * echelle(s);
-  const angle = nord(s);
+  const barre = (b.barre * 100 * echelle(s) * 100) / b.largeur;
   const villes = b.reperes
     .map((nom) => [nom, placer(s, reperes[b.fond][nom]!)] as const)
     .filter(([, [x, y]]) => x > 8 && x < b.largeur - 60 && y > 40 && y < b.hauteur - 40);
-  const versA = placer(s, lieux[b.de]);
-  const versB = placer(s, lieux[b.vers]);
+  const jalon = (lieu: Lieu) =>
+    `<span class="jalon" style="${surBande(b, placer(s, lieux[lieu]))}"><i></i><b>${t(COMMUNES[lieu])}</b></span>`;
   return html`<figure class="bande bande-${b.fond}" data-bande="${b.id}">
   <svg viewBox="0 0 ${b.largeur} ${b.hauteur}" role="img" aria-label="${t(
     `Carte orientée dans le sens de la marche, de ${COMMUNES[b.de]} à ${COMMUNES[b.vers]}.`,
   )}">
     <g transform="${matrice(s, unite)}"><use href="#fond-${b.fond}"/></g>
     <path class="trace-fixe" d="${chemin(troncons[b.troncon].map((p) => placer(s, p)))}"/>
-    ${villes.map(([nom, [x, y]]) => `<g class="ville-bande"><circle cx="${rond(x)}" cy="${rond(y)}" r="2"/><text x="${rond(x + 6)}" y="${rond(y + 4)}">${t(nom)}</text></g>`)}
-    <g class="jalon-bande"><circle cx="${rond(versA[0])}" cy="${rond(versA[1])}" r="7"/><text x="${rond(versA[0] + 14)}" y="${rond(versA[1] + 5)}">${t(COMMUNES[b.de])}</text></g>
-    <g class="jalon-bande"><circle cx="${rond(versB[0])}" cy="${rond(versB[1])}" r="7"/><text x="${rond(versB[0] + 14)}" y="${rond(versB[1] + 5)}">${t(COMMUNES[b.vers])}</text></g>
-    <g class="boussole" transform="translate(${b.largeur - 34} 40)"><g transform="rotate(${angle.toFixed(1)})"><path d="M0 15V-13M-5 -6L0 -15L5 -6"/></g><text text-anchor="middle" x="${rond(Math.sin((angle * Math.PI) / 180) * 24)}" y="${rond(-Math.cos((angle * Math.PI) / 180) * 24 + 4)}">N</text></g>
-    <g class="barre" transform="translate(${rond(b.largeur - 18 - barre)} ${b.hauteur - 18})"><path d="M0 -5V0H${rond(barre)}V-5"/><text x="${rond(barre)}" y="-9" text-anchor="end">${t(`${b.barre} km`)}</text></g>
   </svg>
+  <div class="reperes" aria-hidden="true">
+    ${villes.map(([nom, p]) => `<span class="ville" style="${surBande(b, p)}">${t(nom)}</span>`)}
+    ${jalon(b.de)}${jalon(b.vers)}
+    <span class="boussole" style="--nord:${nord(s).toFixed(1)}deg"><i></i><b>N</b></span>
+    <span class="barre" style="width:${barre.toFixed(2)}%">${t(`${b.barre} km`)}</span>
+  </div>
 </figure>`;
 }
 

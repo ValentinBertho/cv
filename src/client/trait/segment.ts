@@ -13,6 +13,8 @@ const BORD = 14;
 export interface Plan {
   points: Point[];
   ancres?: Ancre[];
+  /** Coups de stylo détachés du trait, posés quand il atteint le point `apres`. */
+  marques?: { traits: (readonly Point[])[]; apres: number };
 }
 
 /** Ce qu'une section sait d'elle-même au moment de tracer. */
@@ -69,6 +71,8 @@ export class Segment {
   private readonly fixe: Double;
   private readonly vif: Double;
   private readonly point: SVGCircleElement;
+  private readonly marques: SVGPathElement;
+  private seuilMarques = Infinity;
   /** Début du morceau en cours, ou -1 si tout est à redessiner. */
   private debut = -1;
   private longueur = -1;
@@ -80,6 +84,7 @@ export class Segment {
   ) {
     this.fixe = new Double(conteneur, 'trait');
     this.vif = new Double(conteneur, 'trait vif');
+    this.marques = creer('path', this.fixe.svg, 'ligne');
     this.point = creer('circle', this.vif.svg, 'pointe');
     this.point.setAttribute('r', '7');
   }
@@ -98,6 +103,9 @@ export class Segment {
   poser(plan: Plan): void {
     const { points } = plan;
     this.poly = new Polyligne(points, plan.ancres ?? [[0, 0], [points.length - 1, this.hauteur]]);
+    const { marques } = plan;
+    this.seuilMarques = marques?.traits.length ? this.poly.cumul[marques.apres]! : Infinity;
+    this.marques.setAttribute('d', (marques?.traits ?? []).map((t) => 'M' + t.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')).join(''));
     this.debut = this.longueur = -1;
   }
 
@@ -106,6 +114,7 @@ export class Segment {
     const l = this.poly.longueurPour(y);
     if (l === this.longueur) return;
     this.longueur = l;
+    this.marques.style.display = l >= this.seuilMarques ? '' : 'none';
     const total = this.poly.longueur;
     const debut = l >= total ? total : Math.floor(l / MORCEAU) * MORCEAU;
     if (debut !== this.debut) {

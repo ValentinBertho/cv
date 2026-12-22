@@ -27,6 +27,9 @@
   --rail: calc(var(--marge) / 2);
   --trait: 5px;
 }
+@media (max-width: 39.99rem) {
+  :root { --trait: 4px; }
+}
 :root[data-lampe='jour'] { color-scheme: light; }
 :root[data-lampe='nuit'] { color-scheme: dark; }
 
@@ -45,7 +48,6 @@ html {
 
 body {
   margin: 0;
-  overflow-x: clip;
   background: var(--papier);
   color: var(--encre);
   font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
@@ -56,6 +58,8 @@ body {
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 fieldset { border: 0; min-width: 0; }
+main { overflow-x: clip; }
+[hidden] { display: none !important; }
 img, svg { display: block; }
 img { max-width: 100%; height: auto; }
 button, input { font: inherit; font-stretch: inherit; color: inherit; }

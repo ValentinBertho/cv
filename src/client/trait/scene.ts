@@ -14,6 +14,8 @@ import { lisser, trembler } from './polyligne.ts';
 const ROUTES: NomTroncon[] = ['approche', 'ploemeurVannes', 'vannesChapelle', 'chapelleNantes', 'nantesChapelle'];
 const [LIBRE, PLOEMEUR, VANNES, OLEAP, NANTES, MISMO, SORTIE] = [0.86, 2, 3, 4, 5, 6, 7] as const;
 const ORDRE: Record<Lieu, number> = { ploemeur: PLOEMEUR, vannes: VANNES, chapelle: OLEAP, nantes: NANTES };
+/** Côté où écrire le nom d'une étape sur la carte de Bretagne, à l'écart du trait. */
+const COTES: Record<Lieu, string> = { ploemeur: 'bas', vannes: 'haut', chapelle: 'gauche', nantes: 'droite' };
 const DUREE_DEPART = 1700;
 
 /** Une suite de points et ses longueurs, à projeter selon la vue. */
@@ -81,7 +83,7 @@ export class Scene {
   private vue = -1;
   private fini: string[] = [];
   private readonly $ = {} as Record<
-    'region' | 'nomsRegion' | 'papier' | 'vallee' | 'nomsVallee' | 'svg', HTMLElement
+    'region' | 'nomsRegion' | 'papier' | 'vallee' | 'nomsVallee' | 'barre' | 'svg', HTMLElement
   > & { gaine: Element; ligne: Element; pointe: Element; jalons: HTMLElement[]; villes: HTMLElement[]; cartes: HTMLElement[] };
 
   constructor(private readonly hote: HTMLElement) {
@@ -90,7 +92,7 @@ export class Scene {
     svg.innerHTML = '<path class="gaine"/><path class="ligne"/><circle class="pointe" r="8"/>';
     this.$ = {
       region: un('.fond-region'), nomsRegion: un('.noms-region'), papier: un('.papier'),
-      vallee: un('.fond-vallee'), nomsVallee: un('.noms-vallee'), svg,
+      vallee: un('.fond-vallee'), nomsVallee: un('.noms-vallee'), barre: un('[data-barre]'), svg,
       gaine: svg.children[0]!, ligne: svg.children[1]!, pointe: svg.children[2]!,
       jalons: [...hote.querySelectorAll<HTMLElement>('[data-jalon]')],
       villes: [...hote.querySelectorAll<HTMLElement>('[data-repere]')],
@@ -195,13 +197,13 @@ export class Scene {
       const [x0, y0] = placer(base, lieux.chapelle);
       return `translate(${x - k * x0}px, ${y - haut - k * (y0 - haut)}px) scale(${k})`;
     };
-    const fondu = borner((t - 0.3) / 0.45);
+    const fondu = borner((t - 0.34) / 0.44);
     $.region.style.transform = t ? depuis(this.region, this.hautRegion) : '';
     $.region.style.visibility = fondu < 1 ? '' : 'hidden';
     $.nomsRegion.style.opacity = String(borner(1 - t * 9));
     $.papier.style.opacity = String(fondu);
     $.vallee.style.visibility = $.nomsVallee.style.visibility = fondu > 0 ? 'visible' : 'hidden';
-    $.vallee.style.opacity = String(borner((t - 0.38) / 0.45));
+    $.vallee.style.opacity = String(borner((t - 0.46) / 0.4));
     $.vallee.style.transform = depuis(this.vallee, H);
     $.nomsVallee.style.opacity = String(borner((t - 0.8) * 5));
     if (t > 0.75) {
@@ -214,8 +216,14 @@ export class Scene {
     for (const j of $.jalons) {
       const [jx, jy] = placer(c, lieux[j.dataset.jalon as Lieu]);
       j.style.transform = `translate(${jx}px, ${jy}px)`;
-      j.dataset.cote = jx > W - 250 ? 'gauche' : 'droite';
+      j.dataset.cote = t > 0.5 ? 'droite' : COTES[j.dataset.jalon as Lieu];
     }
+    // Barre d'échelle : la plus longue des longueurs rondes qui tient dans 15 % de la largeur.
+    const parKilometre = 100 * echelle(c);
+    const km = [50, 20, 10, 5, 2, 1].find((n) => n * parKilometre < 0.15 * W) ?? 1;
+    $.barre.textContent = `${km}\u00a0km`;
+    $.barre.style.width = `${km * parKilometre}px`;
+    $.barre.style.transform = `translateX(${0.4 * W}px)`;
   }
 
   private tracer(c: Similitude, ici: number): void {

@@ -15,6 +15,7 @@ export function typographier(texte: string): string {
     .replace(/'/g, '’')
     .replace(/« /g, `«${NBSP}`)
     .replace(/ »/g, `${NBSP}»`)
+    .replace(/(\p{L})-(moi|vous|la|les)(?![\p{L}-])/gu, '$1-\u2060$2')
     .replace(/ :/g, `${NBSP}:`)
     .replace(/ ([;?!])/g, `${FINE}$1`)
     .replace(/(\d) (\d{3})(?!\d)/g, `$1${FINE}$2`)
