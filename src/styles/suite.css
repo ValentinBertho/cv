@@ -43,7 +43,7 @@ html:not(.js) .outil { padding-left: 0; }
 .outil .pile { margin-top: 0.6rem; }
 
 @media (min-width: 62.5rem) {
-  .sequence { margin-top: 4.5rem; }
+  .sequence { margin-top: 3.5rem; }
   .systemes {
     position: sticky;
     z-index: 3;
@@ -52,8 +52,9 @@ html:not(.js) .outil { padding-left: 0; }
     grid-template-columns: repeat(5, 1fr);
     margin-left: 40%;
     border-bottom: 1px solid var(--filet);
-    background: var(--papier);
   }
+  /* Collé sous le menu, il cache les lignes qui passent dessous. */
+  .systemes[data-posee] { background: var(--papier); }
   .systemes li { padding: 0.9rem 0; font-stretch: 108%; font-weight: 700; text-align: center; }
   .outils { --vies: 40%; --large: 60%; --saut: 4.4rem; }
   .outil { min-height: 19rem; padding: 2.25rem 0; }

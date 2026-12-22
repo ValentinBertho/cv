@@ -141,8 +141,10 @@ export const entreprise: Dessinateur = (l) => {
   };
   const noeuds = [...document.querySelectorAll('.noeud')].map(centre);
   const [premier, dernier] = [noeuds[0]!, noeuds[noeuds.length - 1]!];
-  const tete = l.cadre('.entreprise-tete');
-  const y = (tete.bottom + l.cadre('.sequence').top) / 2;
+  const haut = l.cadre('.sequence').top;
+  // Grand écran : le trait court sur le filet, sous les noms des systèmes. Sinon il passe sous le titre.
+  const noms = document.querySelector<HTMLElement>('.systemes')!.offsetHeight;
+  const y = noms ? haut + noms + 3 : (l.cadre('.entreprise-tete').bottom + haut) / 2;
   // Petit écran et tablette : les lignes de vie sont serrées à gauche, le trait reprend la marge.
   const serre = l.cadre('.outils').width * 0.3 > dernier[0];
   const sortie = serre ? rail : dernier[0];
@@ -150,7 +152,9 @@ export const entreprise: Dessinateur = (l) => {
   const bas = Math.min(H - 30, dernier[1] + 120);
   if (serre) angles.push([dernier[0], bas], [sortie, bas]);
   angles.push([sortie, H + RACCORD]);
-  const points = arrondir(angles, (i) => (i < 3 ? 60 : 14));
+  // Le virage tient dans la marge : il ne passe pas derrière les noms.
+  const virage = noms ? rail : 60;
+  const points = arrondir(angles, (i) => (i < 3 ? virage : 14));
   // Chaque message part quand son texte arrive au milieu de l'écran.
   const ancres: Ancre[] = [[0, 0]];
   let i = 0;

@@ -61,7 +61,7 @@ export function rendreCompetences(c: Contenu): string {
     <p>${t(c.competences.intro)}</p>
   </header>
   <dl class="index">${indexTechnos(c).map(
-    ({ techno, usages }) => `<div><dt>${t(TECHNOS[techno])}</dt><dd>${usages
+    ({ techno, usages }) => `<div><dt>${t(TECHNOS[techno]).replace(/ (?=\d)/g, '&nbsp;')}</dt><dd>${usages
       .map((u) => `<a href="${u.url}">${t(u.nom)}</a>`)
       .join(', ')}</dd></div>`,
   )}</dl>

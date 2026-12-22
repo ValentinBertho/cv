@@ -78,6 +78,9 @@ window.addEventListener('scroll', defiler, { passive: true });
 // Le menu prend un fond, et le nom, dès que le grand nom est passé dessous.
 new IntersectionObserver(([e]) => entete.toggleAttribute('data-posee', !e!.isIntersecting), { rootMargin: '-56px 0px 0px' }).observe($('#nom'));
 
+// Les noms des systèmes restent sous le menu : même chose pour eux.
+new IntersectionObserver(([e]) => $('.systemes').toggleAttribute('data-posee', !e!.isIntersecting && e!.boundingClientRect.top < 0)).observe($('.entreprise-tete'));
+
 let avant = performance.now();
 setInterval(() => {
   const maintenant = performance.now();
