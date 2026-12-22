@@ -57,8 +57,8 @@ export interface Passage {
   type: 'emploi' | 'formation';
   titre: string;
   organisation: string;
-  /** Description de l'organisation, dans le PDF seulement. */
   debut: Mois;
+  /** `null` : en cours. */
   fin: Mois | null;
   texte: string;
   pourQui?: string;

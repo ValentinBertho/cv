@@ -286,7 +286,7 @@
   .js .voie .jalon b { font-size: 1.125rem; }
   .js .voie .jalon[data-cote='bas'] b { top: 12px; left: -4px; }
   .js .voie .jalon[data-cote='haut'] b { top: -38px; left: -6px; }
-  .js .voie .jalon[data-cote='gauche'] b { top: -40px; right: -14px; left: auto; }
+  .js .voie .jalon[data-cote='gauche'] b { top: 22px; right: -60px; left: auto; }
   .js .voie .barre { display: flex; right: auto; bottom: calc(var(--h-crete) + 1.5rem); left: 0; width: 1px; transform-origin: 0 0; }
 
   .js .parcours { padding: 0 0 0 var(--marge); }

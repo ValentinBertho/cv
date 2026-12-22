@@ -83,6 +83,8 @@ export class Scene {
   private age = 0;
   private atteint = 0;
   private vue = -1;
+  /** La vallée est déjà peinte, mais invisible : elle apparaîtra sans à-coup. */
+  private prete = false;
   private fini: string[] = [];
   private readonly $ = {} as Record<
     'region' | 'nomsRegion' | 'papier' | 'vallee' | 'nomsVallee' | 'barre' | 'svg', HTMLElement
@@ -146,6 +148,20 @@ export class Scene {
     $.vallee.querySelector('g')!.setAttribute('transform', matrice({ ...this.vallee, bi: this.vallee.bi - H }, UNITE_VALLEE));
     this.vue = -1;
     this.defilement = -1;
+    if (!this.prete) {
+      const auCalme = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1200));
+      auCalme(() => {
+        this.prete = true;
+        if (this.vue <= 0) this.cacherVallee();
+      });
+    }
+  }
+
+  private cacherVallee(): void {
+    const { style } = this.$.vallee;
+    style.visibility = this.prete ? 'visible' : 'hidden';
+    style.opacity = '0.001';
+    style.transform = '';
   }
 
   /** Dessine l'image courante. Renvoie `true` si le mouvement n'est pas fini. */
@@ -194,9 +210,12 @@ export class Scene {
     $.region.style.visibility = fondu < 1 ? '' : 'hidden';
     $.nomsRegion.style.opacity = String(borner(1 - t * 9));
     $.papier.style.opacity = String(fondu);
-    $.vallee.style.visibility = $.nomsVallee.style.visibility = fondu > 0 ? 'visible' : 'hidden';
-    $.vallee.style.opacity = String(borner((t - 0.46) / 0.4));
-    $.vallee.style.transform = depuis(this.vallee, H);
+    $.nomsVallee.style.visibility = fondu > 0 ? 'visible' : 'hidden';
+    if (fondu > 0) {
+      $.vallee.style.visibility = 'visible';
+      $.vallee.style.opacity = String(borner((t - 0.46) / 0.4, 0.001));
+      $.vallee.style.transform = depuis(this.vallee, H);
+    } else this.cacherVallee();
     $.nomsVallee.style.opacity = String(borner((t - 0.8) * 5));
     if (t > 0.75) {
       for (const v of $.villes) {

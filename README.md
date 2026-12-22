@@ -2,7 +2,7 @@
 
 Le site : <https://valentinbertho.github.io/cv/>
 
-Un trait rouge continu traverse toute la page. C'est une trace GPS sur une vraie carte de Bretagne, puis une courbe d'allure, une signature, un balayage d'analyse, un message entre logiciels, et enfin le cadre d'une carte de finisher.
+Un trait rouge continu traverse toute la page. C'est une trace GPS sur une vraie carte de Bretagne, puis le profil altimétrique du même parcours, une courbe d'allure, une signature, un balayage d'analyse, un message entre logiciels, et enfin le cadre d'une carte de finisher.
 
 ## Lancer le site
 
@@ -55,7 +55,7 @@ Deux lignes attendent une réponse : `recherche` et `disponibilite`. Tant qu'ell
 | `src/client/trait/` | dessine le trait, section par section |
 | `src/client/demos/` | DARI Lab, Mon Petit Atelier, Diwall |
 | `src/moteur/` | calculs purs : allures, devis, signature |
-| `src/carte/` | fonds de carte simplifiés et tracé des routes |
+| `src/carte/` | fonds de carte simplifiés, tracé des routes et profil altimétrique |
 | `scripts/` | prépare la carte, la police, l'alphabet de la signature, la référence VDOT, le PDF |
 
 Les scripts de `scripts/` ne servent qu'à refaire les fichiers déjà enregistrés dans le dépôt. Seul `scripts/documents.mjs` tourne à chaque build.

@@ -7,7 +7,8 @@ import { rendreVoyage } from './parcours.ts';
 import { rendreProduits } from './produits.ts';
 import { rendreArrivee, rendreCompetences, rendreEntreprise } from './suite.ts';
 
-export function rendreMeta({ partage: p, identite: i }: Contenu): string {
+export function rendreMeta({ partage: p, identite: i, parcours }: Contenu): string {
+  const poste = parcours.etapes.flatMap((e) => e.passages).find((x) => x.type === 'emploi' && !x.fin);
   const personne = {
     '@context': 'https://schema.org',
     '@type': 'Person',
@@ -17,12 +18,11 @@ export function rendreMeta({ partage: p, identite: i }: Contenu): string {
     jobTitle: i.metier,
     description: i.phrase,
     url: p.url,
-    image: `${p.url}partage.png`,
     email: `mailto:${i.courriel}`,
     address: { '@type': 'PostalAddress', addressLocality: i.ville, addressCountry: 'FR' },
-    sameAs: [i.linkedin, 'https://github.com/ValentinBertho'],
-    knowsAbout: ['Java', 'Spring Boot', 'C#', '.NET', 'Angular', 'SQL', 'TypeScript'],
-    worksFor: { '@type': 'Organization', name: 'MISMO' },
+    sameAs: [i.linkedin],
+    knowsAbout: i.technos.flatMap((x) => x.split(' / ')),
+    ...(poste && { worksFor: { '@type': 'Organization', name: poste.organisation } }),
   };
   return html`<title>${t(p.titre)}</title>
   <meta name="description" content="${t(p.description)}">
