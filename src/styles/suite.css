@@ -1,0 +1,129 @@
+/* Entreprise : un diagramme de séquence, le trait est le message. */
+.entreprise { position: relative; padding: clamp(5rem, 11vw, 9rem) var(--marge) clamp(3rem, 6vw, 5rem); }
+.entreprise-tete { max-width: 60rem; }
+.entreprise-tete p { margin-top: 1rem; font-size: 1.125rem; }
+.sequence { position: relative; margin-top: 3rem; }
+.systemes { display: none; }
+.outils {
+  --vies: 0px;
+  --large: 4.25rem;
+  --saut: 3.1rem;
+  position: relative;
+  display: grid;
+}
+/* Une ligne de vie par système. */
+.outils::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 var(--vies);
+  width: var(--large);
+  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 0.5px), var(--courbe-forte) calc(10% - 0.5px) calc(10% + 0.5px), transparent calc(10% + 0.5px) 20%);
+}
+.outil { position: relative; padding: 1.75rem 0 1.75rem calc(var(--large) + 1rem); }
+.noeud {
+  position: absolute;
+  z-index: 2;
+  top: var(--saut);
+  left: calc(var(--vies) + var(--large) * (0.1 + 0.2 * var(--k)));
+  width: 13px;
+  height: 13px;
+  margin: -6.5px 0 0 -6.5px;
+  border: 2.5px solid var(--encre);
+  border-radius: 50%;
+  background: var(--papier);
+}
+html:not(.js) :is(.noeud, .systemes) { display: none; }
+html:not(.js) .outils::before { display: none; }
+html:not(.js) .outil { padding-left: 0; }
+.outil h3 { font-size: 1.5rem; font-stretch: 114%; font-weight: 750; letter-spacing: -0.015em; line-height: 1.1; }
+.outil-trajet { margin-top: 0.25rem; color: var(--encre-2); font-stretch: 85%; font-weight: 600; }
+.outil-probleme { margin-top: 0.75rem; font-weight: 600; }
+.outil p { max-width: 34rem; }
+.outil .outil-probleme + p { margin-top: 0.35rem; }
+.outil .pile { margin-top: 0.6rem; }
+
+@media (min-width: 62.5rem) {
+  .sequence { margin-top: 3.5rem; }
+  .systemes {
+    position: sticky;
+    z-index: 3;
+    top: 3.5rem;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    margin-left: 40%;
+    border-bottom: 1px solid var(--filet);
+  }
+  /* Collé sous le menu, il cache les lignes qui passent dessous. */
+  .systemes[data-posee] { background: var(--papier); }
+  .systemes li { padding: 0.9rem 0; font-stretch: 108%; font-weight: 700; text-align: center; }
+  .outils { --vies: 40%; --large: 60%; --saut: 4.4rem; }
+  .outil { min-height: 19rem; padding: 2.25rem 0; }
+  .noeud { width: 17px; height: 17px; margin: -8.5px 0 0 -8.5px; border-width: 3px; }
+  .outil-texte { width: 34%; }
+}
+
+/* Compétences : l'index de la carte. */
+.competences { position: relative; padding: clamp(4rem, 9vw, 8rem) var(--marge) clamp(4rem, 8vw, 7rem); }
+.competences header p { margin-top: 1rem; font-size: 1.125rem; }
+.index { margin-top: 3rem; }
+html:not(.js) .index { border-top: 2px solid var(--encre); }
+.index > div {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0 1rem;
+  padding: 0.6rem 0 0.65rem;
+  border-bottom: 1px solid var(--filet);
+  break-inside: avoid;
+}
+.index dt { font-stretch: 108%; font-weight: 700; line-height: 1.4; }
+.index dd { font-stretch: 86%; }
+.index a { text-decoration-color: var(--courbe-forte); white-space: nowrap; }
+@media (min-width: 40rem) {
+  .index > div { grid-template-columns: 11rem 1fr; }
+}
+@media (min-width: 62.5rem) {
+  .index { columns: 2; column-gap: 4rem; }
+}
+
+/* Arrivée : le trait se referme autour de la carte. */
+.arrivee {
+  position: relative;
+  display: grid;
+  gap: 3.5rem;
+  padding: clamp(3rem, 7vw, 6rem) var(--marge) clamp(4rem, 8vw, 7rem);
+}
+.finisher { padding: 1.75rem 1.5rem 1.5rem; }
+.finisher-titre { font-size: 2.5rem; font-stretch: 125%; font-weight: 780; letter-spacing: -0.03em; line-height: 0.95; }
+.finisher-sous { margin-top: 0.4rem; font-weight: 600; }
+.finisher-mesures { margin-top: 1.5rem; }
+.finisher-mesures > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.4rem 0; border-top: 1px solid var(--filet); }
+.finisher-mesures > div[hidden] { display: none; }
+.finisher-mesures dd { font-size: 2.25rem; font-stretch: 66%; font-weight: 700; letter-spacing: -0.015em; line-height: 1.05; white-space: nowrap; }
+.finisher-note { margin-top: 1rem; color: var(--encre-2); font-size: 0.9375rem; font-stretch: 90%; }
+.finisher .bouton-nu { margin-top: 1rem; }
+.finisher-signature svg { width: 100%; height: auto; margin-top: 0.75rem; }
+.finisher-signature path { fill: none; stroke: var(--encre); stroke-width: 1.6px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+html:not(.js) .finisher { display: none; }
+html:not(.js) .arrivee { grid-template-columns: 1fr; }
+.contact h2 { max-width: 11em; }
+.contact > p { margin-top: 1rem; font-size: 1.25rem; }
+.contact-courriel a {
+  display: inline-block;
+  font-size: clamp(1.25rem, 5.6vw, 2.5rem);
+  font-stretch: 88%;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.contact-liens { display: flex; gap: 1.75rem; }
+@media (min-width: 48rem) {
+  .arrivee { grid-template-columns: 20rem minmax(0, 1fr); gap: 3.5rem; align-items: center; }
+  .contact h2 { font-size: clamp(2rem, 4.9vw, 4rem); }
+  .contact-courriel a { font-size: clamp(1.25rem, 3.6vw, 2.5rem); }
+}
+@media (min-width: 62.5rem) {
+  .arrivee { grid-template-columns: 27rem 1fr; gap: clamp(4rem, 9vw, 9rem); align-items: center; }
+  .contact h2 { font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem); }
+}
+
+.pied { padding: 2rem var(--marge) 2.5rem; border-top: 1px solid var(--filet); color: var(--encre-2); font-size: 0.875rem; font-stretch: 90%; }
+.pied ul { margin-top: 0.75rem; max-width: 60rem; }

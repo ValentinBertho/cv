@@ -1,398 +1,80 @@
-# \# 🚀 CV Interactif - Valentin Bertho
+# CV de Valentin Bertho : une seule ligne
 
-# 
+Le site : <https://cv-pi-black.vercel.app/>
 
-# Portfolio web moderne et interactif avec animations avancées, graphiques et modals détaillées.
+Un trait rouge continu traverse toute la page. C'est une trace GPS sur une vraie carte de Bretagne, puis le profil altimétrique du même parcours, une courbe d'allure, une signature, un balayage d'analyse, un message entre logiciels, et enfin le cadre d'une carte de finisher.
 
-# 
+## Lancer le site
 
-# \## 📁 Structure des fichiers
+Il faut Node 22.18 ou plus récent.
 
-# 
+```bash
+npm install
+```
 
-# ```
+```bash
+npm run dev
+```
 
-# votre-projet/
+Le site complet, avec le PDF et l'image de partage :
 
-# ├── index.html          # Structure HTML principale
+```bash
+npm run build
+```
 
-# ├── styles.css          # Tous les styles CSS
+```bash
+npm run preview
+```
 
-# ├── script.js           # Logique JavaScript
+Il s'ouvre sur <http://localhost:4173/cv/>. Le PDF est imprimé par le Chrome, le Chromium ou l'Edge installé sur la machine. Si aucun n'est trouvé, donnez son chemin dans la variable `CHROMIUM`.
 
-# ├── modal-data.js       # Données des projets et expériences
+Les tests et les types :
 
-# └── README.md          # Ce fichier
+```bash
+npm test
+```
 
-# ```
+```bash
+npm run types
+```
 
-# 
+## Changer un texte
 
-# \## ✨ Fonctionnalités
+Tout est dans [`src/contenu.ts`](src/contenu.ts) : textes, dates, projets, compétences. Le site, le PDF, l'image de partage et les données structurées en sortent. Les espaces insécables se posent toutes seules.
 
-# 
+Deux lignes attendent une réponse : `recherche` et `disponibilite`. Tant qu'elles valent `null`, rien ne s'affiche.
 
-# \### 🎨 Design \& Animations
+`npm test` refuse un numéro de téléphone, un code postal, un lien interne cassé ou une techno sans projet. `npm run build` refuse un PDF de plus de deux pages.
 
-# \- ✅ Fond étoilé animé
+## Comment c'est rangé
 
-# \- ✅ Effet de traînée du curseur
+| Dossier | Rôle |
+| --- | --- |
+| `src/contenu.ts` | le contenu, et lui seul |
+| `src/rendu/` | écrit le HTML au build : le site se lit sans JavaScript |
+| `src/client/trait/` | dessine le trait, section par section |
+| `src/client/demos/` | DARI Lab, Mon Petit Atelier, Diwall |
+| `src/moteur/` | calculs purs : allures, devis, signature |
+| `src/carte/` | fonds de carte simplifiés, tracé des routes et profil altimétrique |
+| `scripts/` | prépare la carte, la police, l'alphabet de la signature, la référence VDOT, le PDF |
 
-# \- ✅ Animations de parallaxe
+Les scripts de `scripts/` ne servent qu'à refaire les fichiers déjà enregistrés dans le dépôt. Seuls `documents.mjs` (le PDF et les images) et `hebergement.ts` (l'adresse du site) servent à chaque build.
 
-# \- ✅ Effet de typing sur le nom
+`src/moteur/vdot.ts` est le portage de `VdotEngine.java` (dépôt coach-app). `tests/vdot-reference.json` contient les résultats de la classe Java d'origine, et les tests comparent les deux. Pour la régénérer :
 
-# \- ✅ Transitions fluides partout
+```bash
+scripts/vdot/generer-reference.sh ../coach-app
+```
 
-# 
+## Mise en ligne
 
-# \### 📊 Sections principales
+Vercel publie `main`, et un aperçu de chaque autre branche. [`vercel.json`](vercel.json) y ajoute le navigateur qui imprime le PDF.
 
-# 1\. \*\*Hero\*\* - Introduction avec stats animées
+[`.github/workflows/site.yml`](.github/workflows/site.yml) vérifie chaque branche et publie aussi `main` sur GitHub Pages, sous `/cv/`. Dans Settings → Pages, la source doit être « GitHub Actions ». Sinon, l'adresse GitHub renvoie vers celle de Vercel.
 
-# 2\. \*\*Radar Chart\*\* - Graphique des compétences interactif
+## Sources et licences
 
-# 3\. \*\*Projets personnels\*\* - 4 projets avec modals détaillées
-
-# 4\. \*\*Expériences pro\*\* - Timeline interactive
-
-# 5\. \*\*Compétences techniques\*\* - Cards animées
-
-# 6\. \*\*Soft Skills\*\* - 6 compétences méthodologiques
-
-# 7\. \*\*Formation \& Certifications\*\* - Parcours académique
-
-# 8\. \*\*Veille technologique\*\* - Technologies en apprentissage
-
-# 9\. \*\*Contact\*\* - Liens de contact
-
-# 
-
-# \### 🎯 Fonctionnalités avancées
-
-# \- Banner de disponibilité sticky
-
-# \- Compteurs animés (10+ ans, 50+ projets, etc.)
-
-# \- Modals détaillées pour chaque projet/expérience
-
-# \- Navigation smooth scroll
-
-# \- Intersection Observer pour animations au scroll
-
-# \- Design 100% responsive
-
-# 
-
-# \## 🛠️ Installation
-
-# 
-
-# 1\. \*\*Créez un dossier\*\* pour votre projet
-
-# 2\. \*\*Copiez les 4 fichiers\*\* fournis :
-
-# &nbsp;  - `index.html`
-
-# &nbsp;  - `styles.css`
-
-# &nbsp;  - `script.js`
-
-# &nbsp;  - `modal-data.js`
-
-# 
-
-# 3\. \*\*Ouvrez index.html\*\* dans votre navigateur
-
-# 
-
-# \## 🚀 Déploiement sur GitHub Pages
-
-# 
-
-# \### Méthode 1 : Via l'interface GitHub
-
-# 
-
-# 1\. Créez un nouveau repository sur GitHub
-
-# 2\. Uploadez les 4 fichiers
-
-# 3\. Allez dans \*\*Settings\*\* > \*\*Pages\*\*
-
-# 4\. Sélectionnez la branche `main` et le dossier `/root`
-
-# 5\. Cliquez sur \*\*Save\*\*
-
-# 6\. Votre site sera disponible à : `https://votre-username.github.io/nom-du-repo/`
-
-# 
-
-# \### Méthode 2 : Via Git (ligne de commande)
-
-# 
-
-# ```bash
-
-# \# Initialisez Git dans votre dossier
-
-# git init
-
-# 
-
-# \# Ajoutez tous les fichiers
-
-# git add .
-
-# 
-
-# \# Faites votre premier commit
-
-# git commit -m "Initial commit - CV interactif"
-
-# 
-
-# \# Connectez votre repo GitHub (remplacez par votre URL)
-
-# git remote add origin https://github.com/votre-username/votre-repo.git
-
-# 
-
-# \# Poussez vers GitHub
-
-# git branch -M main
-
-# git push -u origin main
-
-# 
-
-# \# Activez GitHub Pages dans les paramètres du repo
-
-# ```
-
-# 
-
-# \## 📝 Personnalisation
-
-# 
-
-# \### Modifier vos informations
-
-# 
-
-# \*\*Dans `modal-data.js`\*\* :
-
-# \- Modifiez le contenu de chaque projet/expérience
-
-# \- Ajoutez des liens vers vos démos
-
-# \- Changez les technologies utilisées
-
-# 
-
-# \*\*Dans `index.html`\*\* :
-
-# \- Changez vos coordonnées (email, téléphone, LinkedIn)
-
-# \- Modifiez la disponibilité
-
-# \- Ajoutez/supprimez des sections
-
-# 
-
-# \*\*Dans `script.js`\*\* :
-
-# \- Ajustez les valeurs du radar chart (ligne 50)
-
-# \- Modifiez les animations
-
-# 
-
-# \### Ajouter le téléchargement du CV
-
-# 
-
-# 1\. Créez un fichier PDF de votre CV
-
-# 2\. Placez-le dans le même dossier que vos fichiers HTML
-
-# 3\. Dans `script.js`, remplacez la fonction `downloadCV` :
-
-# 
-
-# ```javascript
-
-# function downloadCV(event) {
-
-# &nbsp;   event.preventDefault();
-
-# &nbsp;   window.location.href = "votre-cv.pdf";
-
-# }
-
-# ```
-
-# 
-
-# \### Ajouter des images
-
-# 
-
-# Remplacez les placeholders d'images dans `modal-data.js` :
-
-# 
-
-# ```javascript
-
-# // Avant
-
-# <div class="image-placeholder">
-
-# &nbsp;   <i class="fas fa-image"></i>
-
-# &nbsp;   Capture d'écran
-
-# </div>
-
-# 
-
-# // Après
-
-# <img src="images/loghelper-screenshot.png" alt="LogHelper" style="width: 100%; border-radius: 15px; margin: 20px 0;">
-
-# ```
-
-# 
-
-# \## 🎨 Personnalisation des couleurs
-
-# 
-
-# Dans `styles.css`, modifiez les variables CSS :
-
-# 
-
-# ```css
-
-# :root {
-
-# &nbsp;   --primary: #00d4ff;    /\* Bleu cyan \*/
-
-# &nbsp;   --secondary: #ff6b9d;  /\* Rose \*/
-
-# &nbsp;   --accent: #c471ed;     /\* Violet \*/
-
-# &nbsp;   --dark: #0a0e27;       /\* Bleu foncé \*/
-
-# &nbsp;   --darker: #050816;     /\* Bleu très foncé \*/
-
-# &nbsp;   --light: #f8f9fa;      /\* Blanc cassé \*/
-
-# }
-
-# ```
-
-# 
-
-# \## 📱 Responsive
-
-# 
-
-# Le site est entièrement responsive et s'adapte automatiquement :
-
-# \- 📱 Mobile (< 768px)
-
-# \- 💻 Tablette (768px - 1024px)
-
-# \- 🖥️ Desktop (> 1024px)
-
-# 
-
-# \## 🔧 Dépendances
-
-# 
-
-# Le projet utilise des CDN (pas besoin d'installation) :
-
-# 
-
-# \- \*\*Font Awesome 6.4.0\*\* - Icônes
-
-# \- \*\*Chart.js 4.4.0\*\* - Graphique radar
-
-# 
-
-# \## 🐛 Résolution de problèmes
-
-# 
-
-# \### Le graphique radar ne s'affiche pas
-
-# \- Vérifiez que Chart.js est bien chargé (ouvrez la console du navigateur)
-
-# \- Vérifiez que l'ID `skillsRadar` existe dans le HTML
-
-# 
-
-# \### Les animations ne fonctionnent pas
-
-# \- Assurez-vous que `script.js` est bien chargé après `modal-data.js`
-
-# \- Ouvrez la console pour voir les erreurs
-
-# 
-
-# \### Les modals ne s'ouvrent pas
-
-# \- Vérifiez que `modal-data.js` est chargé avant `script.js`
-
-# \- Vérifiez les IDs dans `openModal()` correspondent à ceux dans `modalData`
-
-# 
-
-# \## 📞 Support
-
-# 
-
-# Pour toute question, n'hésitez pas à :
-
-# \- Consulter la documentation
-
-# \- Vérifier la console du navigateur
-
-# \- Tester dans différents navigateurs
-
-# 
-
-# \## 🎯 Prochaines étapes suggérées
-
-# 
-
-# 1\. ✅ Ajouter vos vraies captures d'écran
-
-# 2\. ✅ Créer un PDF de votre CV pour le téléchargement
-
-# 3\. ✅ Personnaliser les couleurs selon vos préférences
-
-# 4\. ✅ Ajouter vos liens de projets en ligne
-
-# 5\. ✅ Connecter un domaine personnalisé (optionnel)
-
-# 6\. ✅ Ajouter Google Analytics (optionnel)
-
-# 
-
-# \## 📄 Licence
-
-# 
-
-# Libre d'utilisation pour votre portfolio personnel.
-
-# 
-
-# ---
-
-# 
-
-# \*\*Créé avec ❤️ pour Valentin Bertho\*\*
-
+- Côtes, rivières et routes : © contributeurs OpenStreetMap (ODbL), distribués par Overture Maps.
+- Relief : Copernicus DEM GLO-30 et GLO-90, © DLR e.V. 2010-2014 et © Airbus Defence and Space GmbH 2014-2018, fourni dans le cadre de Copernicus par l'Union européenne et l'ESA.
+- Police : Archivo, par Omnibus-Type (OFL 1.1, voir `src/polices/OFL.txt`).
+- Alphabet de la signature au clavier : EMS Allure, par Sheldon B. Michaels, d'après Allura de TypeSETit (OFL 1.1).

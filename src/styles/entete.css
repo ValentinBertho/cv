@@ -1,0 +1,89 @@
+.entete {
+  position: fixed;
+  z-index: 10;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  min-height: 3.5rem;
+  padding: 0 var(--marge);
+  font-size: 0.9375rem;
+  font-stretch: 88%;
+  transition: background-color 0.2s;
+}
+.entete::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--filet);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.entete[data-posee] { background: var(--papier); }
+.entete[data-posee]::after { opacity: 1; }
+
+.entete-gauche { display: flex; align-items: baseline; gap: 0.75rem; margin-right: auto; white-space: nowrap; }
+.entete-nom {
+  font-weight: 700;
+  font-stretch: 112%;
+  text-decoration: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.entete[data-posee] .entete-nom { opacity: 1; pointer-events: auto; }
+.compteur { color: var(--encre-2); font-size: 0.9375rem; opacity: 0; transition: opacity 0.2s; }
+.entete[data-posee] .compteur { opacity: 1; }
+
+.entete nav { display: flex; gap: 1.5rem; }
+.entete nav a { padding: 0.6rem 0; text-decoration: none; white-space: nowrap; }
+.entete nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.entete abbr { text-decoration: none; }
+
+.lampe {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0 0.7rem 0 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  background: none;
+  font-stretch: 88%;
+}
+.lampe[hidden] { display: none; }
+.lampe svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.lampe[aria-pressed='true'] { background: var(--encre); color: var(--papier); }
+
+@media (max-width: 40rem) {
+  .entete { min-height: 3.25rem; gap: 0.25rem 0.9rem; padding: 0 0.9rem 0 var(--marge); font-size: 0.875rem; font-stretch: 80%; }
+  .entete nav { gap: 0.9rem; }
+  .entete nav a[href='#parcours'], .entete nav span, .lampe span { display: none; }
+  .entete-nom { display: none; }
+  .lampe { padding: 0 0.45rem; }
+}
+
+/* La frontale : une lumière posée sur la carte, sous le texte et sous le trait. */
+.halo { display: none; }
+.halo[data-allume] {
+  position: fixed;
+  z-index: 0;
+  top: -26rem;
+  left: -26rem;
+  display: block;
+  width: 52rem;
+  height: 52rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 238 196 / 0.17), rgb(255 238 196 / 0.09) 40%, rgb(255 238 196 / 0.03) 72%, transparent);
+  pointer-events: none;
+}
+/* La lumière tombe sur le papier : textes et images passent devant. */
+.produit > :not(.trait), .entreprise-tete, .outil-texte, .competences > :not(.trait), .arrivee > :not(.trait), .pied { position: relative; z-index: 1; }
+/* À la souris, la lumière multiplie : les courbes de niveau ressortent comme sous une vraie frontale. */
+@media (hover: hover) {
+  .halo[data-allume] {
+    background: radial-gradient(closest-side, #b3a684, #9f9476 18%, #77705b 42%, #3f3c31 68%, #15140f 88%, #000);
+    mix-blend-mode: color-dodge;
+  }
+}

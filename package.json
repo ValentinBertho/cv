@@ -1,0 +1,22 @@
+{
+  "name": "cv-valentin-bertho",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Le CV de Valentin Bertho : une seule ligne, du départ à l'arrivée.",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/documents.mjs",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "types": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
