@@ -2,7 +2,7 @@
 import { numeros, totaux, type Totaux } from '../../moteur/devis.ts';
 import { alleger, ecrireNom, estSignature, separer, type Cursive, type Trait } from '../../moteur/signature.ts';
 import { arrondir, lisser, type Ancre, type Point } from '../trait/polyligne.ts';
-import type { Dessinateur } from '../trait/segment.ts';
+import { RACCORD, type Dessinateur } from '../trait/segment.ts';
 
 type Etat = 'devis' | 'ordre' | 'facture';
 
@@ -229,10 +229,10 @@ export class DemoAtelier {
   readonly dessiner: Dessinateur = (l) => {
     const { entree, largeur: W, hauteur: H, rail } = l;
     const pad = l.cadre(this.pad);
-    const y = pad.top + LIGNE * pad.height;
+    const y = l.net(pad.top + LIGNE * pad.height);
     // Grand écran : le trait arrive de la droite. Petit écran : de la gauche.
     const versGauche = entree > W / 2;
-    const sortie = versGauche ? rail : W - rail / (l.etroit ? 2 : 1);
+    const sortie = versGauche ? rail : l.net(W - rail / (l.etroit ? 2 : 1));
 
     let ligne: Point[] = [[pad.left, y], [pad.right, y]];
     const { lies: traits, marques } = separer(this.traits);
@@ -251,8 +251,8 @@ export class DemoAtelier {
     }
     if (versGauche) ligne.reverse();
 
-    const avant = arrondir([[entree, -3], [entree, y], ligne[0]!], 56);
-    const apres = arrondir([ligne[ligne.length - 1]!, [sortie, y], [sortie, H + 3]], 56);
+    const avant = arrondir([[entree, 0], [entree, y], ligne[0]!], 56);
+    const apres = arrondir([ligne[ligne.length - 1]!, [sortie, y], [sortie, H + RACCORD]], 56);
     const points = [...avant, ...ligne.slice(1, -1), ...apres];
     const [i, j] = [avant.length - 1, points.length - apres.length];
     const ancres: Ancre[] = [[0, 0], [i, y - 0.05 * l.vue], [j, y + 0.12 * l.vue], [points.length - 1, H]];

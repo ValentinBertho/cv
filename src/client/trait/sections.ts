@@ -137,18 +137,18 @@ export const entreprise: Dessinateur = (l) => {
   const { entree: x0, hauteur: H, rail } = l;
   const centre = (e: Element): Point => {
     const r = l.cadre(e);
-    return [r.left + r.width / 2, r.top + r.height / 2];
+    return [l.net(r.left + r.width / 2), l.net(r.top + r.height / 2)];
   };
   const noeuds = [...document.querySelectorAll('.noeud')].map(centre);
   const [premier, dernier] = [noeuds[0]!, noeuds[noeuds.length - 1]!];
   const haut = l.cadre('.sequence').top;
   // Grand écran : le trait court sur le filet, sous les noms des systèmes. Sinon il passe sous le titre.
   const noms = document.querySelector<HTMLElement>('.systemes')!.offsetHeight;
-  const y = noms ? haut + noms + 3 : (l.cadre('.entreprise-tete').bottom + haut) / 2;
+  const y = l.net(noms ? haut + noms + 3 : (l.cadre('.entreprise-tete').bottom + haut) / 2);
   // Petit écran et tablette : les lignes de vie sont serrées à gauche, le trait reprend la marge.
   const serre = l.cadre('.outils').width * 0.3 > dernier[0];
   const sortie = serre ? rail : dernier[0];
-  const angles: Point[] = [[x0, -RACCORD], [x0, y], [premier[0], y], ...noeuds];
+  const angles: Point[] = [[x0, 0], [x0, y], [premier[0], y], ...noeuds];
   const bas = Math.min(H - 30, dernier[1] + 120);
   if (serre) angles.push([dernier[0], bas], [sortie, bas]);
   angles.push([sortie, H + RACCORD]);
@@ -169,22 +169,23 @@ export const entreprise: Dessinateur = (l) => {
 /** Compétences : le trait souligne le titre et reprend la marge de gauche. */
 export const competences: Dessinateur = (l) => {
   const { entree: x0, hauteur: H, rail } = l;
-  const y = (l.cadre('header').bottom + l.cadre('.index').top) / 2;
-  if (Math.abs(x0 - rail) < 2) return { points: gps([[x0, -RACCORD], [x0, H / 3], [x0, (2 * H) / 3], [x0, H + RACCORD]]) };
-  return { points: arrondir([[x0, -RACCORD], [x0, y], [rail, y], [rail, H + RACCORD]], 60) };
+  const y = l.net((l.cadre('header').bottom + l.cadre('.index').top) / 2);
+  if (Math.abs(x0 - rail) < 2) return { points: gps([[x0, 0], [x0, H / 3], [x0, (2 * H) / 3], [x0, H + RACCORD]]) };
+  return { points: arrondir([[x0, 0], [x0, y], [rail, y], [rail, H + RACCORD]], 60) };
 };
 
 /** Arrivée : le trait fait le tour de la carte de finisher et se referme. */
 export const arrivee: Dessinateur = (l) => {
   const { entree: x0, vue } = l;
-  const c = l.cadre('[data-finisher]');
+  const carte = l.cadre('[data-finisher]');
+  const c = { left: l.net(carte.left), right: l.net(carte.right), top: l.net(carte.top), bottom: l.net(carte.bottom) };
   const r = 26;
   const tour = arrondir(
     [[c.left, c.top + r], [c.left, c.bottom], [c.right, c.bottom], [c.right, c.top], [c.left, c.top], [c.left, c.top + r + 1]],
     r,
   );
   const d = Math.min(90, c.top);
-  const approche = lisser([[x0, -RACCORD], [x0, c.top - 0.9 * d], [melanger(x0, c.left, 0.3), c.top - 0.55 * d], [melanger(x0, c.left, 0.85), c.top - 0.13 * d], [c.left, c.top + r]]);
+  const approche = lisser([[x0, 0], [x0, c.top - 0.9 * d], [melanger(x0, c.left, 0.3), c.top - 0.55 * d], [melanger(x0, c.left, 0.85), c.top - 0.13 * d], [c.left, c.top + r]]);
   const points = [...approche, ...tour.slice(1)];
   return {
     points,

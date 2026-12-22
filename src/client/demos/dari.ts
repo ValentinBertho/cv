@@ -3,7 +3,7 @@ import { calculerSeance, TEMPS_DEFAUT, TEMPS_MAX, TEMPS_MIN, type Seance } from 
 import { formaterAllure, formaterTemps, lireTemps } from '../../moteur/vdot.ts';
 import { amortir, borner } from '../boucle.ts';
 import { arrondir, type Ancre, type Point } from '../trait/polyligne.ts';
-import type { Dessinateur } from '../trait/segment.ts';
+import { RACCORD, type Dessinateur } from '../trait/segment.ts';
 
 interface Textes {
   refus: string;
@@ -193,8 +193,8 @@ export class DemoDari {
 
     const y0 = aire.top + e;
     const sortie = W - rail;
-    const debut: Point[] = [[entree, -3], [entree, y0]];
-    const fin: Point[] = [[sortie, y0], [sortie, H + 3]];
+    const debut: Point[] = [[entree, 0], [entree, y0]];
+    const fin: Point[] = [[sortie, y0], [sortie, H + RACCORD]];
     const points = arrondir([...debut, ...courbe, ...fin], (i) => (i === 1 || i === 2 + courbe.length ? 44 : 13));
     return { points, ancres: this.ancres(points, aire, H, (p) => p[0], X(0) + 30, X(s.duree) - 30) };
   };
@@ -231,7 +231,7 @@ export class DemoDari {
 
     const x0 = X(s.endurance);
     const points = arrondir(
-      [[entree, -3], [entree, aire.top - 26], [x0, aire.top - 26], ...courbe, [x0, aire.bottom + 26], [rail, aire.bottom + 26], [rail, H + 3]],
+      [[entree, 0], [entree, aire.top - 26], [x0, aire.top - 26], ...courbe, [x0, aire.bottom + 26], [rail, aire.bottom + 26], [rail, H + RACCORD]],
       (i) => (i === 1 || i === 2 || i >= courbe.length + 3 ? 22 : 9),
     );
     return { points, ancres: this.ancres(points, aire, H, (p) => p[1], aire.top, aire.bottom) };

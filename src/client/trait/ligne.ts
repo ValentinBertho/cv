@@ -63,13 +63,17 @@ export class Ligne {
 
   private lieux(s: Segment): Lieux {
     const r = s.hote.getBoundingClientRect();
+    // Un trait d'épaisseur impaire se pose au milieu d'un pixel, un trait pair entre deux.
+    const demi = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--trait')) % 2) / 2;
+    const net = (v: number) => Math.round(v - demi) + demi;
     return {
       entree: s.entree,
       largeur: r.width,
       hauteur: r.height,
       vue: window.innerHeight,
       etroit: this.mode.etroit,
-      rail: parseFloat(getComputedStyle(this.segments[1]!.hote).paddingLeft) / 2,
+      rail: net(parseFloat(getComputedStyle(this.segments[1]!.hote).paddingLeft) / 2),
+      net,
       cadre: (e) => {
         const x = (typeof e === 'string' ? s.hote.querySelector(e)! : e).getBoundingClientRect();
         return new DOMRect(x.left - r.left, x.top - r.top, x.width, x.height);

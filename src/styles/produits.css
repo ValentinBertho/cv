@@ -252,7 +252,8 @@ html:not(.js) .courbe-aire { display: none; }
 .feuillet thead th { padding: 0 0 0.4rem; color: var(--encre-2); font-size: 0.875rem; font-stretch: 85%; }
 .feuillet thead th:last-child { text-align: right; }
 .feuillet td { padding: 0.42rem 0; border-top: 1px solid var(--filet); vertical-align: top; }
-.feuillet td:nth-child(2) { padding-inline: 0.75rem; color: var(--encre-2); font-stretch: 80%; white-space: nowrap; }
+.feuillet tbody td:nth-child(2) { padding-inline: 0.75rem; color: var(--encre-2); font-stretch: 80%; white-space: nowrap; }
+.feuillet thead th:nth-child(2) { padding-left: 0.75rem; }
 .feuillet td:last-child { text-align: right; white-space: nowrap; }
 .feuillet tfoot th { padding: 0.25rem 0.75rem 0.25rem 0; font-weight: 500; text-align: right; }
 .feuillet tfoot td { padding: 0.25rem 0; border: 0; }
@@ -277,6 +278,19 @@ html:not(.js) .chrono input { pointer-events: none; border-color: transparent; }
   .pad { margin-inline: -2.5rem; height: 12rem; }
   .dossier { position: sticky; top: 6rem; margin-bottom: 20rem; }
   .commandes { grid-column: 2; grid-template-columns: 1fr auto; align-items: end; }
+}
+
+/* Très petit téléphone : les colonnes se serrent, rien ne dépasse. */
+@media (max-width: 22.49rem) {
+  .allures { gap: 0.6rem; }
+  .allures dt { font-size: 0.9375rem; font-stretch: 85%; }
+  .allures dd b, .allures [data-vdot] { font-size: 2.5rem; }
+  .equivalences dl { column-gap: 1rem; }
+  .equivalences dd { font-size: 2rem; }
+  .feuillet table { font-size: 0.9375rem; font-stretch: 85%; }
+  .feuillet tbody td:nth-child(2) { padding-inline: 0.5rem; font-stretch: 70%; }
+  .feuillet thead th:nth-child(2) { padding-left: 0.5rem; }
+  .feuillet tfoot th { padding-right: 0.5rem; }
 }
 
 /* ------------------------------------------------------------------ Diwall */

@@ -9,7 +9,7 @@ import { Polyligne, type Ancre, type Point } from './polyligne.ts';
 const SVG = 'http://www.w3.org/2000/svg';
 const MORCEAU = 420;
 const BORD = 14;
-/** Le trait déborde un peu de chaque section : les morceaux se rejoignent sans jour. */
+/** Le trait dépasse un peu en bas de chaque section : la suivante le recouvre, sans jour. */
 export const RACCORD = 3;
 
 export interface Plan {
@@ -31,6 +31,8 @@ export interface Lieux {
   etroit: boolean;
   /** Marge de gauche et de droite où passe le trait. */
   rail: number;
+  /** Cale une coordonnée sur la grille de l'écran : les bords du trait restent nets. */
+  net: (v: number) => number;
   /** Rectangle d'un élément, dans le repère de la section. */
   cadre: (selecteur: string | Element) => DOMRect;
 }
@@ -134,7 +136,7 @@ export class Segment {
 
   /** La gaine a la couleur du fond de sa section : elle ne déborde pas chez la voisine. */
   private gaine(de: number, a: number): string {
-    return this.poly.tracer(Math.max(RACCORD, de), Math.min(a, this.poly.longueur - RACCORD));
+    return this.poly.tracer(de, Math.min(a, this.poly.longueur - RACCORD));
   }
 
   /** Pose définitivement le trait jusqu'à la longueur `l`. */
@@ -155,7 +157,7 @@ export class Segment {
   protected animer(l: number, debut: number): void {
     this.vif.svg.style.display = l > 0 ? '' : 'none';
     if (l <= 0) return;
-    this.vif.tracer(this.gaine(debut, l), this.poly.tracer(debut - 6, l));
+    this.vif.tracer(this.gaine(debut, l), this.poly.tracer(debut, l));
     const [x, y] = this.poly.pointe(l);
     this.point.setAttribute('cx', x.toFixed(1));
     this.point.setAttribute('cy', y.toFixed(1));

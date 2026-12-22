@@ -42,9 +42,9 @@ export class Balayage extends Segment {
   private preparer(l: Lieux): Plan {
     const { entree: x0, largeur: W, rail } = l;
     this.vue = l.vue;
-    this.bords = x0 < W / 2 ? [x0, W - (l.etroit ? rail / 2 : rail)] : [x0, rail];
+    this.bords = x0 < W / 2 ? [x0, l.net(W - (l.etroit ? rail / 2 : rail))] : [x0, rail];
     this.lignes = [...this.hote.querySelectorAll<HTMLElement>('.changement')];
-    this.filets = [...this.lignes.map((e) => l.cadre(e).top), l.cadre('[data-changements]').bottom];
+    this.filets = [...this.lignes.map((e) => l.cadre(e).top), l.cadre('[data-changements]').bottom].map(l.net);
     // Un verdict déplié a pu déplacer les filets : la barre reste sur le sien.
     this.barre = this.filets[this.rang]!;
     this.suite = Math.max(this.suite, this.pied);
@@ -55,7 +55,7 @@ export class Balayage extends Segment {
   /** Le trait quand la barre est à la hauteur `y`, avec ou sans la sortie. */
   private chemin(y: number, sortie: boolean): Point[] {
     const [a, b] = this.bords;
-    const points: Point[] = [[a, -RACCORD], [a, y], [b, y]];
+    const points: Point[] = [[a, 0], [a, y], [b, y]];
     if (sortie) points.push([b, this.hauteur + RACCORD]);
     return arrondir(points, RAYON);
   }
@@ -103,7 +103,7 @@ export class Balayage extends Segment {
     });
     if (stylo < haut) {
       if (this.pose !== 'descente') {
-        this.poser({ points: [[this.bords[0], -RACCORD], [this.bords[0], haut]], ancres: [[0, 0], [1, haut]] });
+        this.poser({ points: [[this.bords[0], 0], [this.bords[0], haut]], ancres: [[0, 0], [1, haut]] });
         this.pose = 'descente';
       }
       super.avancer(stylo);
@@ -134,7 +134,7 @@ export class Balayage extends Segment {
       this.cadrer([Math.min(a, b), tranche - 8, Math.max(a, b), tranche + pas + RAYON + 4]);
     }
     const montee = this.poly.longueur - Math.abs(this.bords[1] - this.bords[0]);
-    this.animer(montee + (this.poly.longueur - montee) * etendue, tranche + RACCORD);
+    this.animer(montee + (this.poly.longueur - montee) * etendue, tranche);
   }
 
   override poser(plan: Plan): void {

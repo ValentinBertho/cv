@@ -232,6 +232,19 @@
   .numero { position: static; transform: none; align-self: center; }
 }
 
+/* Téléphone couché : le nom tient sur une ligne, le métier reste au premier écran. */
+@media (min-width: 40rem) and (max-width: 62.49rem) and (max-height: 30rem) {
+  .depart { padding-top: 4rem; }
+  .depart h1 { font-size: 8.7vw; white-space: nowrap; }
+  .depart h1 span { display: inline; }
+  .depart-texte { gap: 0.4rem; margin-top: 1.6rem; }
+  .noms .mer { display: none; }
+}
+/* Très petit téléphone : le texte du départ descend jusque sur la mer. */
+@media (max-width: 22.49rem) {
+  .noms .mer { display: none; }
+}
+
 @media (min-width: 62.5rem) {
   .voyage { --y-ploemeur: max(130svh, 52rem); --h-depart: calc(var(--y-ploemeur) + 5.5rem); }
   .parcours-tete { max-width: 48%; }
